@@ -6,166 +6,198 @@ export const INSTAGRAM_ACCOUNT = {
   profileUrl: 'https://www.instagram.com/fastsugriwa/',
   facebookUrl: 'https://www.facebook.com/profile.php?id=61588343014740',
   bio: 'Akun Resmi Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Denpasar. S1 Informatika | S1 Desain Komunikasi Visual | S1 Sains Informasi',
-  followers: '4.8K',
+  followers: '259+',
   postsCount: 382,
-  following: 124
+  following: 158
 };
 
-// Postingan asli dan otentik dari Instagram resmi @fastsugriwa dengan foto asli
+// Postingan asli dan otentik dari Instagram resmi @fastsugriwa (sinkronisasi terakhir Behold)
 export const INSTAGRAM_POSTS: InstagramPost[] = [
   {
-    id: '18421877839147866',
-    category: 'Akademik',
-    date: '8 Sep 2026',
-    timestamp: '2026-09-08T14:17:05+0000',
-    shortSnippet: 'FAST Sukses Gelar MASAYU 2026: Sambut Generasi CYBER di Era Digital!',
-    caption: `FAST Sukses Gelar MASAYU 2026: Sambut Generasi CYBER di Era Digital!
+    id: '18116739962023549',
+    category: 'Hari Raya',
+    date: '4 Nov 2026',
+    timestamp: '2026-11-03T23:25:51+0000',
+    shortSnippet: 'Selamat Hari Suci Pagerwesi',
+    caption: `Selamat Hari Suci Pagerwesi
+Buda Kliwon, Wuku Sinta, 4 November 2026
 
-Fakultas Sains dan Teknologi (FAST) UHN I Gusti Bagus Sugriwa Denpasar resmi menyambut mahasiswa baru tahun akademik 2026/2027 melalui kegiatan Masa Orientasi Akademik Mahasiswa Baru (MASAYU) 2026.
+Sivitas Akademika Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Denpasar mengucapkan selamat merayakan Hari Suci Pagerwesi kepada seluruh umat Hindu.
 
-Selamat datang para Ksatria Muda Sains dan Teknologi! Bersama kita wujudkan transformasi teknologi berkarakter kearifan lokal.
+Mari membentengi diri dengan ilmu pengetahuan, meneguhkan iman, serta menjaga keselarasan pikiran, perkataan, dan perbuatan. Semoga ilmu yang kita pelajari menjadi tuntunan untuk berkarya dengan bijaksana dan membawa kebaikan bagi sesama.
 
-#pinned #MASAYU2026 #FASTSugriwa #UHNSugriwa #MahasiswaBaru #Informatika #DKV #SainsInformasi`,
-    likesCount: 58,
-    commentsCount: 6,
-    tags: ['#pinned', '#MASAYU2026', '#FASTSugriwa', '#UHNSugriwa'],
-    postUrl: 'https://www.instagram.com/p/DdB4YuPEmL9/',
-    permalink: 'https://www.instagram.com/p/DdB4YuPEmL9/',
+#HariSuciPagerwesi #Pagerwesi2026 #FakultasSainsDanTeknologi #UHNSugriwa #ilmudankebijaksanaan`,
+    likesCount: 14,
+    commentsCount: 0,
+    tags: ['#HariSuciPagerwesi', '#Pagerwesi2026', '#FakultasSainsDanTeknologi', '#UHNSugriwa'],
+    postUrl: 'https://www.instagram.com/p/DfTDslpyXzG/',
+    permalink: 'https://www.instagram.com/p/DfTDslpyXzG/',
     mediaType: 'IMAGE',
     mediaUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODQyMTg3NzgzOTE0Nzg2NiIsImgiOiIxanUxdDZqIn0.jpg?class=originalLarge',
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODExNjczOTk2MjAyMzU0OSIsImgiOiJjYTRhY2EifQ.jpg?class=originalLarge',
     thumbnailUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODQyMTg3NzgzOTE0Nzg2NiIsImgiOiIxanUxdDZqIn0.jpg?class=originalSmall',
-    authorAvatar: '/fast_instagram_profile.webp',
-    source: 'api',
-    isPinned: true
-  },
-  {
-    id: '17912648481460087',
-    category: 'Akademik',
-    date: '7 Sep 2026',
-    timestamp: '2026-09-06T22:47:22+0000',
-    shortSnippet: 'Assemble, Ksatria Muda FAST! Selamat Datang di Universe Inovasi!',
-    caption: `Assemble, Ksatria Muda FAST! Selamat Datang di Universe Inovasi! 
-
-Perjalanan epik kalian baru saja dimulai. Di Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Denpasar, kalian tidak hanya belajar sains dan teknologi, tetapi juga ditempa menjadi kreator masa depan yang berdaya saing tinggi dan berakhlak mulia.
-
-Explore your curiosity, build your future!
-
-#FASTSugriwa #KsatriaMuda #UniverseInovasi #SaintekUHN #Informatika #DKV #SainsInformasi`,
-    likesCount: 64,
-    commentsCount: 4,
-    tags: ['#FASTSugriwa', '#KsatriaMuda', '#UniverseInovasi', '#SaintekUHN'],
-    postUrl: 'https://www.instagram.com/p/Dc9pMc-kseT/',
-    permalink: 'https://www.instagram.com/p/Dc9pMc-kseT/',
-    mediaType: 'IMAGE',
-    mediaUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxNzkxMjY0ODQ4MTQ2MDA4NyIsImgiOiJsc240aGEifQ.jpg?class=originalLarge',
-    thumbnailUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxNzkxMjY0ODQ4MTQ2MDA4NyIsImgiOiJsc240aGEifQ.jpg?class=originalSmall',
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODExNjczOTk2MjAyMzU0OSIsImgiOiJjYTRhY2EifQ.jpg?class=originalSmall',
     authorAvatar: '/fast_instagram_profile.webp',
     source: 'api',
     isPinned: false
   },
   {
-    id: '18429290059176598',
-    category: 'Akademik',
-    date: '5 Sep 2026',
-    timestamp: '2026-09-05T04:30:42+0000',
-    shortSnippet: 'Rapat Koordinasi Strategis Persiapan Perkuliahan Semester Genap FAST UHN Sugriwa',
-    caption: `Fakultas Sains dan Teknologi (FAST) UHN I Gusti Bagus Sugriwa Denpasar menggelar rapat koordinasi strategis dalam rangka mematangkan persiapan perkuliahan dan kurikulum outcome-based education (OBE).
-
-Rapat dihadiri oleh jajaran Dekanat, Ketua Program Studi Informatika, Desain Komunikasi Visual, Sains Informasi, serta seluruh dosen FAST guna menyelaraskan rencana pembelajaran semester dan fasilitas laboratorium.
-
-#FASTSugriwa #RapatKoordinasi #OBE #AkademikFAST #Kurikulum2026`,
-    likesCount: 47,
-    commentsCount: 2,
-    tags: ['#FASTSugriwa', '#RapatKoordinasi', '#OBE', '#AkademikFAST'],
-    postUrl: 'https://www.instagram.com/p/Dc5G5TcknoZ/',
-    permalink: 'https://www.instagram.com/p/Dc5G5TcknoZ/',
-    mediaType: 'IMAGE',
-    mediaUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODQyOTI5MDA1OTE3NjU5OCIsImgiOiIxbTJzbG5uIn0.jpg?class=originalLarge',
-    thumbnailUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODQyOTI5MDA1OTE3NjU5OCIsImgiOiIxbTJzbG5uIn0.jpg?class=originalSmall',
-    authorAvatar: '/fast_instagram_profile.webp',
-    source: 'api'
-  },
-  {
-    id: '17950577820037559',
+    id: '18119206351999154',
     category: 'Workshop',
-    date: '2 Sep 2026',
-    timestamp: '2026-09-02T15:00:16+0000',
-    shortSnippet: 'FAST UHN Sugriwa Gelar Workshop 2 Hari: Matangkan Visi & Misi Fakultas dan Prodi',
-    caption: `FAST UHN Sugriwa Gelar Workshop 2 Hari: Matangkan Visi & Misi Fakultas dan Prodi Bersama Pakar, Industri, dan Pemerintah.
+    date: '2 Nov 2026',
+    timestamp: '2026-11-02T15:02:35+0000',
+    shortSnippet: 'Menatap Masa Depan Bali Lewat Sinergi Sains, AI, dan Etika Agama!',
+    caption: `Menatap Masa Depan Bali Lewat Sinergi Sains, AI, dan Etika Agama!
+Fakultas Sains dan Teknologi (FAST) UHN I Gusti Bagus Sugriwa Denpasar berkolaborasi dengan @diskominfosbali sukses menggelar Roadshow Bali Digital Festival (Digifest) 2026 bertajuk "Inovasi Digital Berbasis Kearifan Lokal: Peran UHN Sugriwa dalam Pelestarian Budaya Bali".
+Dibuka langsung oleh Dekan FAST UHN Sugriwa Dr. I Gede Sedana Suci bersama Sekretaris Diskominfos Bali Gusti Ngurah Kama Wijaya, S.T., M.Si., ratusan mahasiswa antusias menyimak dua sesi inspiratif:
 
-DENPASAR — Memantapkan arah pengembangan akademik dan memperkuat daya saing lulusan di kancah nasional maupun global, FAST UHN Sugriwa menyelenggarakan lokakarya penajaman visi misi institusi.
+Sinergi Sains & Moralitas: Dr. Eng. I Gede Agus Krisna Warmayana, S.Kom., M.T. memaparkan arah transisi Bali menuju Smart Island (Peta Jalan Ekonomi Kerthi Bali), di mana adopsi IoT & AI wajib berlandaskan kompas moral Tri Hita Karana.
 
-Workshop ini melibatkan masukan dari stakeholder industri teknologi, akademisi terkemuka, dan alumni guna memastikan keselarasan kurikulum dengan kebutuhan dunia kerja masa kini.
+Kreativitas AI Gen Z: Sesi workshop interaktif bersama I Made Anom Mahartha Dinata, S.Kom., M.Kom. mempraktikkan langsung pemanfaatan tools AI (NotebookLM & Google Flow) untuk meracik narasi dan karya visual pelestari budaya Bali ke panggung global.
+Langkah nyata akademisi dan generasi muda Hindu untuk terus adaptif, inovatif, serta teguh Nindihin Gumi Bali demi kemajuan sakala-niskala.
 
-#WorkshopFAST #VisiMisi #FASTSugriwa #KolaborasiIndustri #Informatika #DKV #SainsInformasi`,
-    likesCount: 52,
-    commentsCount: 3,
-    tags: ['#WorkshopFAST', '#VisiMisi', '#FASTSugriwa', '#KolaborasiIndustri'],
-    postUrl: 'https://www.instagram.com/p/Dcygjx-EtVj/',
-    permalink: 'https://www.instagram.com/p/Dcygjx-EtVj/',
-    mediaType: 'IMAGE',
-    mediaUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxNzk1MDU3NzgyMDAzNzU1OSIsImgiOiJqM3lheDgifQ.jpg?class=originalLarge',
-    thumbnailUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxNzk1MDU3NzgyMDAzNzU1OSIsImgiOiJqM3lheDgifQ.jpg?class=originalSmall',
-    authorAvatar: '/fast_instagram_profile.webp',
-    source: 'api'
-  },
-  {
-    id: '17900754246356747',
-    category: 'Riset',
-    date: '29 Agu 2026',
-    timestamp: '2026-08-29T04:50:05+0000',
-    shortSnippet: 'Perluas Jejaring Riset Global, FAST UHN Sugriwa Jalin Kerja Sama dengan APSKIN & Co-Host ICONIQ 2026',
-    caption: `Perluas Jejaring Riset Global, Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Jalin Kerja Sama dengan APSKIN dan Sukses Jadi Co-Host ICONIQ 2026.
-
-Langkah strategis ini menandai komitmen FAST dalam mendorong publikasi internasional, riset kolaboratif lintas universitas, serta transfer pengetahuan terkini dalam bidang Artificial Intelligence, Data Science, dan Multimedia Interaktif.
-
-#RisetGlobal #APSKIN #ICONIQ2026 #FASTSugriwa #PublikasiInternasional #UHNSugriwa`,
-    likesCount: 33,
-    commentsCount: 1,
-    tags: ['#RisetGlobal', '#APSKIN', '#ICONIQ2026', '#FASTSugriwa'],
-    postUrl: 'https://www.instagram.com/p/DcnHjQDklK9/',
-    permalink: 'https://www.instagram.com/p/DcnHjQDklK9/',
-    mediaType: 'IMAGE',
-    mediaUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxNzkwMDc1NDI0NjM1Njc0NyIsImgiOiJpaXd3ZDAifQ.jpg?class=originalLarge',
-    thumbnailUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxNzkwMDc1NDI0NjM1Njc0NyIsImgiOiJpaXd3ZDAifQ.jpg?class=originalSmall',
-    authorAvatar: '/fast_instagram_profile.webp',
-    source: 'api'
-  },
-  {
-    id: '18112886665953523',
-    category: 'Hari Raya',
-    date: '25 Agu 2026',
-    timestamp: '2026-08-25T02:06:09+0000',
-    shortSnippet: 'Selamat Memperingati Maulid Nabi Muhammad SAW 1448 H',
-    caption: `Kami, Fakultas Sains dan Teknologi Universitas Hindu Negeri I Gusti Bagus Sugriwa Denpasar, mengucapkan selamat memperingati Maulid Nabi Muhammad SAW.
-
-Semoga keteladanan Nabi Muhammad SAW senantiasa menginspirasi kita untuk menumbuhkan akhlak mulia, mempererat persaudaraan, menjaga kerukunan, serta menghadirkan kedamaian dan keberkahan dalam kehidupan.
-
-Selamat memperingati Maulid Nabi Muhammad SAW.
-Semoga nilai-nilai keteladanan beliau senantiasa menjadi cahaya dalam setiap langkah kita. 🤲✨
-
-#MaulidNabi #MaulidNabi1448H #FASTSugriwa #UHNIGustiBagusSugriwa #UniversitasSugriwa #KampusHarmoni`,
-    likesCount: 38,
+#UHNSugriwa #FASTUHNSugriwa #BaliDigifest2026 #DiskominfosBali #GenerasiMudaKreatif #AIUntukBudaya`,
+    likesCount: 54,
     commentsCount: 0,
-    tags: ['#MaulidNabi', '#MaulidNabi1448H', '#FASTSugriwa', '#KampusHarmoni'],
-    postUrl: 'https://www.instagram.com/p/DcchjHKyTi-/',
-    permalink: 'https://www.instagram.com/p/DcchjHKyTi-/',
+    tags: ['#UHNSugriwa', '#FASTUHNSugriwa', '#BaliDigifest2026', '#DiskominfosBali'],
+    postUrl: 'https://www.instagram.com/p/DfPlSaZoPi_/',
+    permalink: 'https://www.instagram.com/p/DfPlSaZoPi_/',
+    mediaType: 'CAROUSEL_ALBUM',
+    mediaUrl:
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODExOTIwNjM1MTk5OTE1NCIsImgiOiIxOWFnc2U2In0.jpg?class=originalLarge',
+    thumbnailUrl:
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODExOTIwNjM1MTk5OTE1NCIsImgiOiIxOWFnc2U2In0.jpg?class=originalSmall',
+    authorAvatar: '/fast_instagram_profile.webp',
+    source: 'api',
+    isPinned: false
+  },
+  {
+    id: '18060104228598587',
+    category: 'Akademik',
+    date: '2 Nov 2026',
+    timestamp: '2026-11-02T13:50:04+0000',
+    shortSnippet: 'Buka TECHVERSE VOL.1 "IGNITE", FAST UHN Sugriwa Apresiasi 7 Inovasi Capstone Mahasiswa Informatika',
+    caption: `Buka TECHVERSE VOL.1 "IGNITE", FAST UHN Sugriwa Apresiasi 7 Inovasi Capstone Mahasiswa Informatika
+
+HMJ Informatika Fakultas Sains dan Teknologi (FAST) UHN I Gusti Bagus Sugriwa Denpasar resmi menggelar ajang pameran Capstone Project bertajuk TECHVERSE VOL.1: IGNITE.
+
+Dibuka langsung oleh jajaran pimpinan fakultas, ajang ini menampilkan 7 karya inovasi rekayasa teknologi mahasiswa yang siap dihilirisasi ke masyarakat:
+
+1. Sistem Irigasi Cerdas IoT: Otomatisasi penyiraman presisi berbasis sensor tanah dan cuaca untuk efisiensi air pertanian.
+2. Deteksi Gas & Api ESP32: Sistem proteksi dini kebakaran dengan alarm lokal dan notifikasi real-time via Telegram.
+3. DigiKios: Platform web inventarisasi barang dan pelacakan kedaluwarsa produk bagi UMKM.
+4. FloodGuard: Sistem monitoring ketinggian air berbasis IoT untuk sinyal evakuasi dini di wilayah rawan banjir.
+5. MoneyWise: Web keuangan pribadi berfitur OCR/AI untuk pencatatan otomatis dari foto struk belanja.
+6. RemindMe: Aplikasi Android yang mengekstrak pesan jadwal (seperti di WhatsApp) menjadi pengingat otomatis dalam hitungan detik.
+7. Absensi Digital QR Code: Presensi siswa cepat via pemindaian kamera untuk memangkas rekapitulasi manual.
+
+Seluruh karya ini disiapkan untuk implementasi nyata di lapangan sebagai kontribusi berkelanjutan civitas akademika FAST UHN Sugriwa bagi masyarakat.`,
+    likesCount: 37,
+    commentsCount: 2,
+    tags: ['#FASTSugriwa', '#UHNSugriwa'],
+    postUrl: 'https://www.instagram.com/p/DfPc_fWDDD_/',
+    permalink: 'https://www.instagram.com/p/DfPc_fWDDD_/',
+    mediaType: 'CAROUSEL_ALBUM',
+    mediaUrl:
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODA2MDEwNDIyODU5ODU4NyIsImgiOiIxaHVyMjhlIn0.jpg?class=originalLarge',
+    thumbnailUrl:
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODA2MDEwNDIyODU5ODU4NyIsImgiOiIxaHVyMjhlIn0.jpg?class=originalSmall',
+    authorAvatar: '/fast_instagram_profile.webp',
+    source: 'api',
+    isPinned: false
+  },
+  {
+    id: '18099313304648547',
+    category: 'Akademik',
+    date: '1 Nov 2026',
+    timestamp: '2026-11-01T02:06:25+0000',
+    shortSnippet: 'Dari kearifan lokal menuju inovasi digital!',
+    caption: `Dari kearifan lokal menuju inovasi digital!
+Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Denpasar mengajak sivitas akademika mengikuti Road to Bali Digifest 2026 dengan tema “Inovasi Digital Berbasis Kearifan Lokal: Peran UHN Sugriwa dalam Pelestarian Budaya Bali”.
+
+🎙️ Bersama narasumber: Dr. Eng. I Gede Agus Krisna Warmayana, S.Kom., M.T. dan I Made Anom Mahartha Dinata, S.Kom., M.Kom.
+
+🗓️ 2 November 2026
+⏰ 09.00–12.00 WITA
+📍 Ruang Aula UHN Sugriwa Denpasar (Kampus Ratna, Lt. 1)
+
+📝 Daftarkan diri melalui: https://forms.gle/DNhiLcHyPG1Mv8Y9A
+
+Mari memperluas wawasan dan mengembangkan kreativitas digital dengan berlandaskan sains, pendidikan, serta nilai etika agama untuk mendukung pelestarian budaya Bali.
+
+#BaliDigifest2026 #FASTUHNSugriwa #UHNSugriwa #InovasiDigital #BudayaBali`,
+    likesCount: 98,
+    commentsCount: 0,
+    tags: ['#BaliDigifest2026', '#FASTUHNSugriwa', '#UHNSugriwa', '#InovasiDigital'],
+    postUrl: 'https://www.instagram.com/p/DfLnsC_SmAu/',
+    permalink: 'https://www.instagram.com/p/DfLnsC_SmAu/',
     mediaType: 'IMAGE',
     mediaUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODExMjg4NjY2NTk1MzUyMyIsImgiOiJ2aHQ1a2YifQ.jpg?class=originalLarge',
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODA5OTMxMzMwNDY0ODU0NyIsImgiOiJnYm9pMGYifQ.jpg?class=originalLarge',
     thumbnailUrl:
-      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODExMjg4NjY2NTk1MzUyMyIsImgiOiJ2aHQ1a2YifQ.jpg?class=originalSmall',
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODA5OTMxMzMwNDY0ODU0NyIsImgiOiJnYm9pMGYifQ.jpg?class=originalSmall',
     authorAvatar: '/fast_instagram_profile.webp',
-    source: 'api'
+    source: 'api',
+    isPinned: false
+  },
+  {
+    id: '17878797105651256',
+    category: 'Hari Raya',
+    date: '31 Okt 2026',
+    timestamp: '2026-10-31T02:34:58+0000',
+    shortSnippet: 'Selamat Hari Suci Saraswati',
+    caption: `Om Swastyastu 🙏
+
+Sivitas Akademika Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Denpasar mengucapkan Selamat Hari Suci Saraswati.
+
+Semoga anugerah Ida Sang Hyang Aji Saraswati senantiasa menuntun kita untuk terus belajar, berkarya, dan mengembangkan ilmu pengetahuan dengan penuh kebijaksanaan.
+
+Mari hadirkan inovasi yang berlandaskan nilai dharma serta memberi manfaat bagi masyarakat dan kemajuan peradaban. ✨📚
+
+Om Santih, Santih, Santih Om.
+
+#HariSuciSaraswati #Saraswati2026 #FASTSugriwa #UHNSugriwa #KemenagBerdampak`,
+    likesCount: 22,
+    commentsCount: 0,
+    tags: ['#HariSuciSaraswati', '#Saraswati2026', '#FASTSugriwa', '#UHNSugriwa'],
+    postUrl: 'https://www.instagram.com/p/DfJGKQPS0AP/',
+    permalink: 'https://www.instagram.com/p/DfJGKQPS0AP/',
+    mediaType: 'IMAGE',
+    mediaUrl:
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxNzg3ODc5NzEwNTY1MTI1NiIsImgiOiIxanYzcmQzIn0.jpg?class=originalLarge',
+    thumbnailUrl:
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxNzg3ODc5NzEwNTY1MTI1NiIsImgiOiIxanYzcmQzIn0.jpg?class=originalSmall',
+    authorAvatar: '/fast_instagram_profile.webp',
+    source: 'api',
+    isPinned: false
+  },
+  {
+    id: '18090540413264170',
+    category: 'Hari Raya',
+    date: '28 Okt 2026',
+    timestamp: '2026-10-28T00:10:25+0000',
+    shortSnippet: '🇮🇩 Selamat Hari Sumpah Pemuda ke-98!',
+    caption: `🇮🇩 Selamat Hari Sumpah Pemuda ke-98!
+28 Oktober 2026
+
+Patriotik, Gigih, Berempati: Pemuda untuk Indonesia.
+Semangat persatuan tumbuh saat kita menghargai perbedaan, berani berkarya, dan peduli kepada sesama.
+
+Sivitas Akademika Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Denpasar mengajak generasi muda menjadikan ilmu dan inovasi sebagai karya nyata bagi Indonesia.
+
+#SumpahPemuda2026 #PemudaUntukIndonesia #FakultasSainsDanTeknologi #UHNSugriwa #BersatuBerkarya`,
+    likesCount: 10,
+    commentsCount: 0,
+    tags: ['#SumpahPemuda2026', '#PemudaUntukIndonesia', '#FakultasSainsDanTeknologi', '#UHNSugriwa'],
+    postUrl: 'https://www.instagram.com/p/DfBHPUUCSP4/',
+    permalink: 'https://www.instagram.com/p/DfBHPUUCSP4/',
+    mediaType: 'IMAGE',
+    mediaUrl:
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODA5MDU0MDQxMzI2NDE3MCIsImgiOiIxODByNzZqIn0.jpg?class=originalLarge',
+    thumbnailUrl:
+      'https://behold.pictures/eyJ1IjoiU0VuQWc3M2c2SmhEMk1WOW50bTdNa2hZV2tFMyIsImYiOiJpeFRjOEJyR0JzWGVTcExRczd3TiIsInAiOiIxODA5MDU0MDQxMzI2NDE3MCIsImgiOiIxODByNzZqIn0.jpg?class=originalSmall',
+    authorAvatar: '/fast_instagram_profile.webp',
+    source: 'api',
+    isPinned: false
   }
 ];

@@ -112,12 +112,12 @@ export const Header: React.FC<HeaderProps> = ({
             </a>
             <span className="text-stone-700">|</span>
             <a
-              href="https://taplink.cc/uhnmaba2026"
+              href="https://www.pmb-ptkhn.id/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[11px] text-orange-400 hover:text-orange-300 transition-colors font-semibold"
             >
-              <span>PMB 2026</span>
+              <span>PMB 2027/2028</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>
@@ -240,14 +240,14 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Right Action: CTA Button & Mobile Toggle */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <a
-                href="https://taplink.cc/uhnmaba2026"
+                href="https://www.pmb-ptkhn.id/"
                 target="_blank"
                 rel="noopener noreferrer"
                 id="cta-header-pmb"
                 className="hidden sm:inline-flex items-center justify-center gap-1.5 xl:gap-2 px-3.5 xl:px-4 py-2 xl:py-2.5 rounded-xl bg-gradient-to-r from-orange-600 via-amber-600 to-amber-500 text-white font-semibold text-xs tracking-wide shadow-md shadow-orange-600/20 hover:shadow-lg hover:shadow-orange-600/30 hover:brightness-105 active:scale-95 transition-all whitespace-nowrap"
               >
                 <GraduationCap className="w-4 h-4" />
-                <span>Daftar PMB 2026</span>
+                <span>Daftar PMB 2027/2028</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
 
@@ -456,14 +456,14 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Mobile PMB Button */}
               <div className="pt-2">
                 <a
-                  href="https://taplink.cc/uhnmaba2026"
+                  href="https://www.pmb-ptkhn.id/"
                   target="_blank"
                   rel="noopener noreferrer"
                   id="cta-mobile-pmb"
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white font-bold text-sm shadow-md hover:brightness-105 active:scale-95 transition-all"
                 >
                   <GraduationCap className="w-4 h-4" />
-                  <span>Penerimaan Mahasiswa Baru (PMB)</span>
+                  <span>Daftar PMB 2027/2028</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
               </div>

@@ -218,13 +218,13 @@ export const Footer: React.FC<FooterProps> = ({
               <motion.a
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                href="https://taplink.cc/uhnmaba2026"
+                href="https://www.pmb-ptkhn.id/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-md transition-colors"
               >
                 <GraduationCap className="w-3.5 h-3.5" />
-                <span>Portal PMB Online</span>
+                <span>Daftar PMB 2027/2028</span>
                 <ExternalLink className="w-3 h-3" />
               </motion.a>
             </div>

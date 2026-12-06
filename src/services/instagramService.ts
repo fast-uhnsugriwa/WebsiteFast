@@ -1,6 +1,8 @@
 import { InstagramPost } from '../types';
 
 export const INSTAGRAM_CONFIG = {
+  apiEndpoint: '/api/instagram',
+  businessAccountId: '17841448402251396',
   feedUrl:
     (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_BEHOLD_FEED_URL) ||
     'https://feeds.behold.so/ixTc8BrGBsXeSpLQs7wN',
@@ -11,11 +13,11 @@ export const INSTAGRAM_CONFIG = {
   appKey:
     (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_INSTAGRAM_APP_KEY) ||
     (typeof process !== 'undefined' && process.env?.INSTAGRAM_APP_KEY) ||
-    '189490cf107cf96231414fcb3afd12e9',
+    '',
   accessToken:
     (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_INSTAGRAM_ACCESS_TOKEN) ||
     (typeof process !== 'undefined' && process.env?.INSTAGRAM_ACCESS_TOKEN) ||
-    'IGAAs8kOZAZC4VBBZAGJ3QUJjeEJjbU5iVzJhNE9PcDltODJEUFY2b3dDMzNuME1kSlBrcjMyTXlnY1ctNzJEUVR2ZAF91UTJVWl91cXpEVnFSb3NYYk9UVmNZAR3hFZAUc3cmhaSnJVd1lFdXNqVDJvYmJLYkYwNGZAiNEtXdGF5S1d2MAZDZD',
+    '',
   handle: '@fastsugriwa',
   username: 'fastsugriwa',
   profileUrl: 'https://www.instagram.com/fastsugriwa/',
@@ -25,8 +27,8 @@ export const INSTAGRAM_CONFIG = {
 };
 
 const STORAGE_KEY_TOKEN = 'fast_sugriwa_ig_access_token';
-const STORAGE_KEY_POSTS = 'fast_sugriwa_ig_posts_cache';
-const STORAGE_KEY_ACCUMULATED = 'fast_sugriwa_ig_accumulated_posts_v3';
+const STORAGE_KEY_POSTS = 'fast_sugriwa_ig_posts_cache_v5';
+const STORAGE_KEY_ACCUMULATED = 'fast_sugriwa_ig_accumulated_posts_v5';
 const STORAGE_KEY_LAST_SYNC = 'fast_sugriwa_ig_last_sync';
 
 /**
@@ -71,7 +73,7 @@ function categorizeCaption(caption: string): 'Akademik' | 'Beasiswa' | 'Prestasi
     /\b(pagerwesi)\b/i.test(text) ||
     /\b(idul\s*fitri|idul\s*adha|maulid|isra\s*mi'?raj)\b/i.test(text) ||
     /\b(waisak|imlek|jumat\s*agung|kenaikan\s*yesus)\b/i.test(text) ||
-    /\b(dirgahayu|hari\s*kemerdekaan|hari\s*lahir\s*pancasila|hari\s*pendidikan|hari\s*buruh|hari\s*kartini|hari\s*kebangkitan\s*nasional|hari\s*anak\s*nasional|hari\s*pahlawan)\b/i.test(text);
+    /\b(dirgahayu|hari\s*kemerdekaan|hari\s*lahir\s*pancasila|hari\s*pendidikan|hari\s*buruh|hari\s*kartini|hari\s*kebangkitan\s*nasional|hari\s*anak\s*nasional|hari\s*pahlawan|sumpah\s*pemuda|hari\s*korpri|hut\s*\d*\s*korpri)\b/i.test(text);
 
   if (isHariRaya && !/dies\s*natalis/i.test(text) && !/aptikom/i.test(text)) {
     return 'Hari Raya';
@@ -170,10 +172,11 @@ export class InstagramService {
   }
 
   public static getAppCredentials() {
+    const key = INSTAGRAM_CONFIG.appKey;
     return {
       appId: INSTAGRAM_CONFIG.appId,
-      appKey: INSTAGRAM_CONFIG.appKey,
-      appKeyMasked: `${INSTAGRAM_CONFIG.appKey.slice(0, 4)}••••••••••••••••${INSTAGRAM_CONFIG.appKey.slice(-4)}`,
+      appKey: key,
+      appKeyMasked: key ? `${key.slice(0, 4)}••••••••••••••••${key.slice(-4)}` : 'Not configured',
       apiVersion: INSTAGRAM_CONFIG.apiVersion,
       handle: INSTAGRAM_CONFIG.handle,
       profileUrl: INSTAGRAM_CONFIG.profileUrl,
@@ -246,58 +249,94 @@ export class InstagramService {
     });
   }
 
+  private static mapMetaGraphItems(items: any[]): InstagramPost[] {
+    return items.map((item: any) => {
+      const caption = item.caption || 'Pengumuman resmi dari @fastsugriwa';
+      const lines = caption.split('\n').map((l: string) => l.trim()).filter((l: string) => l.length > 0);
+      const shortSnippet = lines[0] || caption.slice(0, 100);
+      const isVideo = item.media_type === 'VIDEO' || item.media_type === 'REEL';
+      const displayImage = isVideo
+        ? item.thumbnail_url || item.media_url
+        : item.media_url || item.thumbnail_url;
+
+      return {
+        id: item.id,
+        caption,
+        shortSnippet,
+        date: item.timestamp
+          ? new Date(item.timestamp).toLocaleDateString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            })
+          : 'Terbaru',
+        timestamp: item.timestamp,
+        category: categorizeCaption(caption),
+        likesCount: item.like_count ?? 0,
+        commentsCount: item.comments_count ?? 0,
+        tags: extractTags(caption),
+        postUrl: item.permalink || INSTAGRAM_CONFIG.profileUrl,
+        permalink: item.permalink || INSTAGRAM_CONFIG.profileUrl,
+        mediaType: isVideo ? 'REEL' : (item.media_type || 'IMAGE'),
+        mediaUrl: displayImage,
+        thumbnailUrl: item.thumbnail_url || displayImage,
+        videoUrl: isVideo ? item.media_url : undefined,
+        videoEmbedUrl: isVideo && item.permalink ? `${item.permalink.replace(/\/+$/, '')}/embed/` : undefined,
+        authorAvatar: INSTAGRAM_CONFIG.profilePictureUrl,
+        source: 'api',
+        isPinned: isPostPinned({ id: item.id, permalink: item.permalink, caption })
+      };
+    });
+  }
+
+  /**
+   * PRIORITAS 1: Mengambil postingan melalui endpoint serverless /api/instagram
+   * agar System User Token tetap aman di server (tidak pernah terekspos ke browser).
+   */
+  private static async fetchViaServerProxy(): Promise<InstagramPost[] | null> {
+    try {
+      const res = await fetch(INSTAGRAM_CONFIG.apiEndpoint, {
+        signal: AbortSignal.timeout(9000)
+      });
+      if (!res.ok) return null;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return null;
+
+      const payload = await res.json();
+      if (Array.isArray(payload?.data) && payload.data.length > 0) {
+        return this.mapMetaGraphItems(payload.data);
+      }
+    } catch (e) {
+      console.warn('Server proxy /api/instagram unavailable, falling back:', e);
+    }
+    return null;
+  }
+
   /**
    * CARA 2: Mengambil postingan langsung dari Meta Instagram Graph API / Facebook Graph API
    * Mendukung hingga 100 postingan live secara resmi tanpa limit 6 Behold!
    */
   private static async fetchViaMetaGraphApi(token: string): Promise<InstagramPost[] | null> {
     try {
-      // Coba Instagram Graph API endpoint
-      const igUrl = `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count,username,children{media_type,media_url}&limit=100&access_token=${encodeURIComponent(
-        token
-      )}`;
+      const fields =
+        'id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count,username,children{media_type,media_url}';
+      const igUrl = token.startsWith('IG')
+        ? `https://graph.instagram.com/me/media?fields=${encodeURIComponent(fields)}&limit=100&access_token=${encodeURIComponent(token)}`
+        : `https://graph.facebook.com/${INSTAGRAM_CONFIG.apiVersion}/${INSTAGRAM_CONFIG.businessAccountId}/media?fields=${encodeURIComponent(fields)}&limit=100&access_token=${encodeURIComponent(token)}`;
 
       const res = await fetch(igUrl, { signal: AbortSignal.timeout(7000) });
       const data = await res.json();
 
-      if (data.data && Array.isArray(data.data) && data.data.length > 0) {
-        return data.data.map((item: any) => {
-          const caption = item.caption || 'Pengumuman resmi dari @fastsugriwa';
-          const lines = caption.split('\n').map((l: string) => l.trim()).filter((l: string) => l.length > 0);
-          const shortSnippet = lines[0] || caption.slice(0, 100);
-          const isVideo = item.media_type === 'VIDEO' || item.media_type === 'REEL';
-          const displayImage = isVideo
-            ? item.thumbnail_url || item.media_url
-            : item.media_url || item.thumbnail_url;
+      if (data.error?.code === 190) {
+        console.warn('Meta Graph API access token expired or invalidated (code 190). Falling back to Behold feed.');
+        if (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEY_TOKEN) === token) {
+          localStorage.removeItem(STORAGE_KEY_TOKEN);
+        }
+        return null;
+      }
 
-          return {
-            id: item.id,
-            caption,
-            shortSnippet,
-            date: item.timestamp
-              ? new Date(item.timestamp).toLocaleDateString('id-ID', {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric'
-                })
-              : 'Terbaru',
-            timestamp: item.timestamp,
-            category: categorizeCaption(caption),
-            likesCount: item.like_count ?? 0,
-            commentsCount: item.comments_count ?? 0,
-            tags: extractTags(caption),
-            postUrl: item.permalink || INSTAGRAM_CONFIG.profileUrl,
-            permalink: item.permalink || INSTAGRAM_CONFIG.profileUrl,
-            mediaType: isVideo ? 'REEL' : (item.media_type || 'IMAGE'),
-            mediaUrl: displayImage,
-            thumbnailUrl: item.thumbnail_url || displayImage,
-            videoUrl: isVideo ? item.media_url : undefined,
-            videoEmbedUrl: isVideo && item.permalink ? `${item.permalink.replace(/\/+$/, '')}/embed/` : undefined,
-            authorAvatar: INSTAGRAM_CONFIG.profilePictureUrl,
-            source: 'api',
-            isPinned: isPostPinned({ id: item.id, permalink: item.permalink, caption })
-          };
-        });
+      if (data.data && Array.isArray(data.data) && data.data.length > 0) {
+        return this.mapMetaGraphItems(data.data);
       }
 
       // Jika bukan token Instagram, coba sebagai Facebook Page Feed API
@@ -352,10 +391,11 @@ export class InstagramService {
   }
 
   /**
-   * Mengambil seluruh postingan dengan menggabungkan:
-   * 1. Meta Graph API (jika token tersedia - Cara 2)
-   * 2. Live feed Behold.so 6 postingan terbaru
-   * 3. Smart accumulative merge dengan riwayat postingan (Cara 1)
+   * Mengambil seluruh postingan dengan urutan prioritas:
+   * 1. Server Proxy /api/instagram (Meta Graph API dengan System User Token aman di server)
+   * 2. Meta Graph API langsung (jika token client-side tersedia)
+   * 3. Live feed Behold.so 6 postingan terbaru
+   * 4. Fallback arsip lokal
    */
   public static async fetchPosts(): Promise<{ posts: InstagramPost[]; status: InstagramApiStatus }> {
     const token = this.getToken();
@@ -378,25 +418,50 @@ export class InstagramService {
       }
     }
 
-    // CARA 2: Jika token Meta terpasang, gunakan Meta Graph API resmi (hingga 100 postingan live)
+    // PRIORITAS 1: Server-side proxy /api/instagram (aman & permanen untuk System User Token)
+    const serverPosts = await this.fetchViaServerProxy();
+    if (serverPosts && serverPosts.length > 0) {
+      // Gunakan langsung hasil live Meta Graph API (URL media selalu segar & tidak kadaluwarsa)
+      const freshPosts = this.mergeAccumulatedPosts(serverPosts, [], []);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY_ACCUMULATED, JSON.stringify(freshPosts));
+        localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(freshPosts));
+        localStorage.setItem(STORAGE_KEY_LAST_SYNC, new Date().toISOString());
+      }
+      return {
+        posts: freshPosts,
+        status: {
+          appId: creds.appId,
+          appKeyMasked: creds.appKeyMasked,
+          status: 'connected_live',
+          message: `Terhubung via Meta Graph API server (${freshPosts.length} postingan live)`,
+          lastChecked: nowStr,
+          hasUserToken: true,
+          totalPosts: freshPosts.length
+        }
+      };
+    }
+
+    // PRIORITAS 2: Jika token Meta client-side terpasang, gunakan Meta Graph API resmi
     if (token) {
       const metaPosts = await this.fetchViaMetaGraphApi(token);
       if (metaPosts && metaPosts.length > 0) {
-        const merged = this.mergeAccumulatedPosts(metaPosts, cachedAccumulated, OFFICIAL_FAST_POSTS);
+        const freshPosts = this.mergeAccumulatedPosts(metaPosts, [], []);
         if (typeof window !== 'undefined') {
-          localStorage.setItem(STORAGE_KEY_ACCUMULATED, JSON.stringify(merged));
+          localStorage.setItem(STORAGE_KEY_ACCUMULATED, JSON.stringify(freshPosts));
+          localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(freshPosts));
           localStorage.setItem(STORAGE_KEY_LAST_SYNC, new Date().toISOString());
         }
         return {
-          posts: merged,
+          posts: freshPosts,
           status: {
             appId: creds.appId,
             appKeyMasked: creds.appKeyMasked,
             status: 'connected_live',
-            message: `Terhubung via Meta Graph API resmi (${metaPosts.length} postingan live)`,
+            message: `Terhubung via Meta Graph API resmi (${freshPosts.length} postingan live)`,
             lastChecked: nowStr,
             hasUserToken: true,
-            totalPosts: merged.length
+            totalPosts: freshPosts.length
           }
         };
       }
@@ -405,10 +470,10 @@ export class InstagramService {
     // CARA 1: Smart Merge dengan Live Behold Feed + Akumulasi Arsip Lengkap
     if (INSTAGRAM_CONFIG.feedUrl) {
       try {
-        const res = await fetch(INSTAGRAM_CONFIG.feedUrl, { signal: AbortSignal.timeout(6000) });
+        const res = await fetch(INSTAGRAM_CONFIG.feedUrl, { signal: AbortSignal.timeout(8000) });
         if (res.ok) {
           const data = await res.json();
-          const profilePic = data.profilePictureUrl || INSTAGRAM_CONFIG.profilePictureUrl;
+          const profilePic = INSTAGRAM_CONFIG.profilePictureUrl;
           const rawPosts = Array.isArray(data) ? data : data.posts || [];
 
           if (Array.isArray(rawPosts) && rawPosts.length > 0) {

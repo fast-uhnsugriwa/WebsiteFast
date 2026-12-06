@@ -215,7 +215,7 @@ export const SainsInformasiPage: React.FC<SainsInformasiPageProps> = ({
               <motion.a
                 whileHover={{ scale: 1.04, boxShadow: '0 10px 25px -5px rgba(234, 88, 12, 0.4)' }}
                 whileTap={{ scale: 0.96 }}
-                href="https://taplink.cc/uhnmaba2026"
+                href="https://www.pmb-ptkhn.id/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white font-bold text-xs tracking-wide shadow-lg hover:brightness-110 transition-all"
@@ -1006,13 +1006,13 @@ export const SainsInformasiPage: React.FC<SainsInformasiPageProps> = ({
             <motion.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              href="https://taplink.cc/uhnmaba2026"
+              href="https://www.pmb-ptkhn.id/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white text-orange-700 font-extrabold text-xs sm:text-sm tracking-wide shadow-lg hover:bg-stone-50 transition-all cursor-pointer"
             >
               <GraduationCap className="w-4 h-4" />
-              <span>Pendaftaran PMB 2026 Online</span>
+              <span>Daftar PMB 2027/2028</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </motion.a>
 
