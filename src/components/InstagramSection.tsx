@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'motion/react';
 import {
   Instagram,
@@ -9,7 +9,10 @@ import {
   X,
   ArrowUpRight,
   RefreshCw,
-  Wrench
+  Wrench,
+  ChevronLeft,
+  ChevronRight,
+  Layers
 } from 'lucide-react';
 import { InstagramPost } from '../types';
 import { InstagramService, INSTAGRAM_CONFIG } from '../services/instagramService';
@@ -22,6 +25,8 @@ export const InstagramSection: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(6);
   const [videoPlayerMode, setVideoPlayerMode] = useState<'video' | 'embed'>('video');
+  const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
+  const touchStartXRef = useRef<number | null>(null);
 
   const categories = useMemo(
     () => ['Semua', 'Akademik', 'Beasiswa', 'Prestasi', 'Workshop', 'Riset', 'Hari Raya'],
@@ -30,8 +35,59 @@ export const InstagramSection: React.FC = () => {
 
   const handleOpenModal = useCallback((post: InstagramPost) => {
     setActiveModalPost(post);
+    setActiveSlideIndex(0);
     setVideoPlayerMode(post.videoUrl ? 'video' : 'embed');
   }, []);
+
+  const activeModalSlides = useMemo(() => {
+    if (!activeModalPost) return [];
+    if (activeModalPost.children && activeModalPost.children.length > 0) {
+      return activeModalPost.children;
+    }
+    if (activeModalPost.mediaUrl) {
+      return [
+        {
+          id: activeModalPost.id,
+          mediaType: (activeModalPost.mediaType === 'VIDEO' || activeModalPost.mediaType === 'REEL'
+            ? 'VIDEO'
+            : 'IMAGE') as 'IMAGE' | 'VIDEO',
+          mediaUrl: activeModalPost.mediaUrl,
+          thumbnailUrl: activeModalPost.thumbnailUrl || activeModalPost.mediaUrl
+        }
+      ];
+    }
+    return [];
+  }, [activeModalPost]);
+
+  const handlePrevSlide = useCallback(() => {
+    setActiveSlideIndex((prev) =>
+      activeModalSlides.length > 1 ? (prev - 1 + activeModalSlides.length) % activeModalSlides.length : 0
+    );
+  }, [activeModalSlides.length]);
+
+  const handleNextSlide = useCallback(() => {
+    setActiveSlideIndex((prev) =>
+      activeModalSlides.length > 1 ? (prev + 1) % activeModalSlides.length : 0
+    );
+  }, [activeModalSlides.length]);
+
+  // Keyboard navigation (Left/Right/Escape) when modal is open
+  useEffect(() => {
+    if (!activeModalPost) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveModalPost(null);
+      } else if (e.key === 'ArrowLeft' && activeModalSlides.length > 1) {
+        e.preventDefault();
+        handlePrevSlide();
+      } else if (e.key === 'ArrowRight' && activeModalSlides.length > 1) {
+        e.preventDefault();
+        handleNextSlide();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeModalPost, activeModalSlides.length, handlePrevSlide, handleNextSlide]);
 
   const handleCategoryChange = useCallback((cat: string) => {
     setSelectedCategory(cat);
@@ -336,8 +392,12 @@ export const InstagramSection: React.FC = () => {
                           </>
                         ) : post.mediaType === 'CAROUSEL_ALBUM' ? (
                           <>
-                            <Instagram className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400" />
-                            <span className="hidden xs:inline">Album</span>
+                            <Layers className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400" />
+                            <span>
+                              {post.children && post.children.length > 1
+                                ? `${post.children.length} Slide`
+                                : 'Album'}
+                            </span>
                           </>
                         ) : (
                           <>
@@ -500,6 +560,11 @@ export const InstagramSection: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-post-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setActiveModalPost(null);
+            }
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs animate-in fade-in duration-150"
         >
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200">
@@ -617,22 +682,134 @@ export const InstagramSection: React.FC = () => {
                     </a>
                   </div>
                 </div>
-              ) : activeModalPost.mediaUrl ? (
-                <div className="rounded-xl sm:rounded-2xl overflow-hidden aspect-[4/3] w-full bg-stone-100 border border-stone-200 shadow-2xs">
-                  <img
-                    src={activeModalPost.mediaUrl}
-                    alt={activeModalPost.shortSnippet}
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (activeModalPost.thumbnailUrl && target.src !== activeModalPost.thumbnailUrl) {
-                        target.src = activeModalPost.thumbnailUrl;
-                      } else {
-                        target.src = '/fast_instagram_profile.webp';
+              ) : activeModalSlides.length > 0 ? (
+                <div className="space-y-3">
+                  {/* Slide Stage (Support single image & multi-slide carousel without cropping) */}
+                  <div
+                    className="relative rounded-xl sm:rounded-2xl overflow-hidden w-full bg-stone-950 border border-stone-200 shadow-sm flex items-center justify-center min-h-[260px] max-h-[520px] select-none"
+                    onTouchStart={(e) => {
+                      touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(e) => {
+                      if (touchStartXRef.current === null || activeModalSlides.length <= 1) return;
+                      const deltaX = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+                      touchStartXRef.current = null;
+                      if (Math.abs(deltaX) > 40) {
+                        if (deltaX < 0) handleNextSlide();
+                        else handlePrevSlide();
                       }
                     }}
-                  />
+                  >
+                    {(() => {
+                      const currentSlide = activeModalSlides[activeSlideIndex] || activeModalSlides[0];
+                      if (!currentSlide) return null;
+                      return currentSlide.mediaType === 'VIDEO' ? (
+                        <video
+                          key={currentSlide.id}
+                          src={currentSlide.mediaUrl}
+                          poster={currentSlide.thumbnailUrl}
+                          controls
+                          playsInline
+                          referrerPolicy="no-referrer"
+                          className="w-full max-h-[500px] object-contain bg-black"
+                        />
+                      ) : (
+                        <img
+                          key={currentSlide.id}
+                          src={currentSlide.mediaUrl}
+                          alt={`${activeModalPost.shortSnippet} - Slide ${activeSlideIndex + 1}`}
+                          className="w-full max-h-[500px] object-contain"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            const target = e.currentTarget;
+                            if (currentSlide.thumbnailUrl && target.src !== currentSlide.thumbnailUrl) {
+                              target.src = currentSlide.thumbnailUrl;
+                            } else {
+                              target.src = '/fast_instagram_profile.webp';
+                            }
+                          }}
+                        />
+                      );
+                    })()}
+
+                    {/* Carousel Controls (Only shown when there are multiple slides) */}
+                    {activeModalSlides.length > 1 && (
+                      <>
+                        <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-stone-950/75 backdrop-blur-xs text-white text-[11px] font-bold tracking-wide shadow-sm">
+                          {activeSlideIndex + 1} / {activeModalSlides.length}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={handlePrevSlide}
+                          aria-label="Slide sebelumnya"
+                          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-stone-950/70 hover:bg-orange-600 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft className="w-5 h-5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleNextSlide}
+                          aria-label="Slide berikutnya"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-stone-950/70 hover:bg-orange-600 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+                        >
+                          <ChevronRight className="w-5 h-5" />
+                        </button>
+
+                        {/* Slide Indicator Dots */}
+                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-950/60 backdrop-blur-xs">
+                          {activeModalSlides.map((slide, idx) => (
+                            <button
+                              key={slide.id}
+                              type="button"
+                              onClick={() => setActiveSlideIndex(idx)}
+                              aria-label={`Lihat slide ${idx + 1}`}
+                              className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                                idx === activeSlideIndex
+                                  ? 'w-5 bg-amber-400'
+                                  : 'w-1.5 bg-white/55 hover:bg-white/85'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Thumbnail Strip for Quick Jump between Slides */}
+                  {activeModalSlides.length > 1 && (
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                      {activeModalSlides.map((slide, idx) => (
+                        <button
+                          key={slide.id}
+                          type="button"
+                          onClick={() => setActiveSlideIndex(idx)}
+                          aria-label={`Pilih slide ${idx + 1}`}
+                          className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer bg-stone-100 ${
+                            idx === activeSlideIndex
+                              ? 'border-orange-600 ring-2 ring-orange-500/30 scale-105'
+                              : 'border-stone-200 opacity-70 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={slide.thumbnailUrl || slide.mediaUrl}
+                            alt={`Thumbnail slide ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              e.currentTarget.src = '/fast_instagram_profile.webp';
+                            }}
+                          />
+                          {slide.mediaType === 'VIDEO' && (
+                            <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white text-[10px] font-black">
+                              ▶
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : null}
 

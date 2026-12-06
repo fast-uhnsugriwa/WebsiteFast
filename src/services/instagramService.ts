@@ -1,4 +1,4 @@
-import { InstagramPost } from '../types';
+import { InstagramPost, InstagramMediaSlide } from '../types';
 
 export const INSTAGRAM_CONFIG = {
   apiEndpoint: '/api/instagram',
@@ -27,8 +27,8 @@ export const INSTAGRAM_CONFIG = {
 };
 
 const STORAGE_KEY_TOKEN = 'fast_sugriwa_ig_access_token';
-const STORAGE_KEY_POSTS = 'fast_sugriwa_ig_posts_cache_v5';
-const STORAGE_KEY_ACCUMULATED = 'fast_sugriwa_ig_accumulated_posts_v5';
+const STORAGE_KEY_POSTS = 'fast_sugriwa_ig_posts_cache_v6';
+const STORAGE_KEY_ACCUMULATED = 'fast_sugriwa_ig_accumulated_posts_v6';
 const STORAGE_KEY_LAST_SYNC = 'fast_sugriwa_ig_last_sync';
 
 /**
@@ -259,6 +259,21 @@ export class InstagramService {
         ? item.thumbnail_url || item.media_url
         : item.media_url || item.thumbnail_url;
 
+      const rawChildren = Array.isArray(item.children?.data) ? item.children.data : [];
+      const children: InstagramMediaSlide[] = rawChildren
+        .map((child: any, idx: number): InstagramMediaSlide | null => {
+          const isChildVideo = child.media_type === 'VIDEO';
+          const mediaUrl = child.media_url || child.thumbnail_url;
+          if (!mediaUrl) return null;
+          return {
+            id: child.id || `${item.id}-slide-${idx + 1}`,
+            mediaType: isChildVideo ? 'VIDEO' : 'IMAGE',
+            mediaUrl,
+            thumbnailUrl: child.thumbnail_url || (isChildVideo ? undefined : mediaUrl)
+          };
+        })
+        .filter((s: InstagramMediaSlide | null): s is InstagramMediaSlide => s !== null);
+
       return {
         id: item.id,
         caption,
@@ -278,10 +293,11 @@ export class InstagramService {
         postUrl: item.permalink || INSTAGRAM_CONFIG.profileUrl,
         permalink: item.permalink || INSTAGRAM_CONFIG.profileUrl,
         mediaType: isVideo ? 'REEL' : (item.media_type || 'IMAGE'),
-        mediaUrl: displayImage,
-        thumbnailUrl: item.thumbnail_url || displayImage,
+        mediaUrl: displayImage || children[0]?.mediaUrl,
+        thumbnailUrl: item.thumbnail_url || displayImage || children[0]?.thumbnailUrl || children[0]?.mediaUrl,
         videoUrl: isVideo ? item.media_url : undefined,
         videoEmbedUrl: isVideo && item.permalink ? `${item.permalink.replace(/\/+$/, '')}/embed/` : undefined,
+        children: children.length > 0 ? children : undefined,
         authorAvatar: INSTAGRAM_CONFIG.profilePictureUrl,
         source: 'api',
         isPinned: isPostPinned({ id: item.id, permalink: item.permalink, caption })
@@ -319,7 +335,7 @@ export class InstagramService {
   private static async fetchViaMetaGraphApi(token: string): Promise<InstagramPost[] | null> {
     try {
       const fields =
-        'id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count,username,children{media_type,media_url}';
+        'id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count,username,children{id,media_type,media_url,thumbnail_url}';
       const igUrl = token.startsWith('IG')
         ? `https://graph.instagram.com/me/media?fields=${encodeURIComponent(fields)}&limit=100&access_token=${encodeURIComponent(token)}`
         : `https://graph.facebook.com/${INSTAGRAM_CONFIG.apiVersion}/${INSTAGRAM_CONFIG.businessAccountId}/media?fields=${encodeURIComponent(fields)}&limit=100&access_token=${encodeURIComponent(token)}`;
@@ -488,6 +504,23 @@ export class InstagramService {
                 ? item.sizes?.large?.mediaUrl || item.thumbnailUrl || item.mediaUrl
                 : item.sizes?.large?.mediaUrl || item.mediaUrl || item.thumbnailUrl;
 
+              const rawBeholdChildren = Array.isArray(item.children) ? item.children : [];
+              const beholdChildren: InstagramMediaSlide[] = rawBeholdChildren
+                .map((child: any, idx: number): InstagramMediaSlide | null => {
+                  const isChildVideo = child.mediaType === 'VIDEO' || child.media_type === 'VIDEO';
+                  const mediaUrl = isChildVideo
+                    ? child.mediaUrl || child.media_url
+                    : child.sizes?.large?.mediaUrl || child.mediaUrl || child.media_url || child.thumbnailUrl;
+                  if (!mediaUrl) return null;
+                  return {
+                    id: child.id || `${item.id || 'behold'}-slide-${idx + 1}`,
+                    mediaType: isChildVideo ? 'VIDEO' : 'IMAGE',
+                    mediaUrl,
+                    thumbnailUrl: child.sizes?.small?.mediaUrl || child.thumbnailUrl || (isChildVideo ? undefined : mediaUrl)
+                  };
+                })
+                .filter((s: InstagramMediaSlide | null): s is InstagramMediaSlide => s !== null);
+
               return {
                 id: item.id || `behold-${Math.random()}`,
                 caption,
@@ -511,6 +544,7 @@ export class InstagramService {
                 thumbnailUrl: item.sizes?.small?.mediaUrl || item.thumbnailUrl || displayImage,
                 videoUrl: isVideo ? item.mediaUrl : undefined,
                 videoEmbedUrl: isVideo && (item.permalink || item.postUrl) ? `${(item.permalink || item.postUrl).replace(/\/+$/, '')}/embed/` : undefined,
+                children: beholdChildren.length > 0 ? beholdChildren : undefined,
                 authorAvatar: profilePic,
                 source: 'api'
               };

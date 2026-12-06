@@ -14,6 +14,13 @@ export interface NavMenu {
   items: NavDropdownItem[];
 }
 
+export interface InstagramMediaSlide {
+  id: string;
+  mediaType: 'IMAGE' | 'VIDEO';
+  mediaUrl: string;
+  thumbnailUrl?: string;
+}
+
 export interface InstagramPost {
   id: string;
   caption: string;
@@ -29,6 +36,7 @@ export interface InstagramPost {
   thumbnailUrl?: string;
   videoUrl?: string;
   videoEmbedUrl?: string;
+  children?: InstagramMediaSlide[];
   authorAvatar?: string;
   permalink?: string;
   timestamp?: string;

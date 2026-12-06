@@ -5,7 +5,7 @@ import { defineConfig, loadEnv, Plugin } from 'vite';
 
 const DEFAULT_IG_BUSINESS_ID = '17841448402251396';
 const MEDIA_FIELDS =
-  'id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count,username,children{media_type,media_url}';
+  'id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count,username,children{id,media_type,media_url,thumbnail_url}';
 
 function instagramDevProxyPlugin(env: Record<string, string>): Plugin {
   return {
