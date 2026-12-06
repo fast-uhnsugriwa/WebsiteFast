@@ -12,7 +12,8 @@ import {
   Wrench,
   ChevronLeft,
   ChevronRight,
-  Layers
+  Layers,
+  Maximize2
 } from 'lucide-react';
 import { InstagramPost } from '../types';
 import { InstagramService, INSTAGRAM_CONFIG } from '../services/instagramService';
@@ -26,6 +27,7 @@ export const InstagramSection: React.FC = () => {
   const [visibleCount, setVisibleCount] = useState<number>(6);
   const [videoPlayerMode, setVideoPlayerMode] = useState<'video' | 'embed'>('video');
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const touchStartXRef = useRef<number | null>(null);
 
   const categories = useMemo(
@@ -36,7 +38,13 @@ export const InstagramSection: React.FC = () => {
   const handleOpenModal = useCallback((post: InstagramPost) => {
     setActiveModalPost(post);
     setActiveSlideIndex(0);
+    setIsFullscreen(false);
     setVideoPlayerMode(post.videoUrl ? 'video' : 'embed');
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setIsFullscreen(false);
+    setActiveModalPost(null);
   }, []);
 
   const activeModalSlides = useMemo(() => {
@@ -71,12 +79,16 @@ export const InstagramSection: React.FC = () => {
     );
   }, [activeModalSlides.length]);
 
-  // Keyboard navigation (Left/Right/Escape) when modal is open
+  // Keyboard navigation (Left/Right/Escape) when modal or fullscreen is open
   useEffect(() => {
     if (!activeModalPost) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setActiveModalPost(null);
+        if (isFullscreen) {
+          setIsFullscreen(false);
+        } else {
+          handleCloseModal();
+        }
       } else if (e.key === 'ArrowLeft' && activeModalSlides.length > 1) {
         e.preventDefault();
         handlePrevSlide();
@@ -87,7 +99,7 @@ export const InstagramSection: React.FC = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeModalPost, activeModalSlides.length, handlePrevSlide, handleNextSlide]);
+  }, [activeModalPost, isFullscreen, activeModalSlides.length, handlePrevSlide, handleNextSlide, handleCloseModal]);
 
   const handleCategoryChange = useCallback((cat: string) => {
     setSelectedCategory(cat);
@@ -562,14 +574,14 @@ export const InstagramSection: React.FC = () => {
           aria-labelledby="modal-post-title"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
-              setActiveModalPost(null);
+              handleCloseModal();
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 lg:p-6 bg-stone-950/60 backdrop-blur-xs animate-in fade-in duration-150"
         >
-          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-2xl max-w-lg lg:max-w-5xl xl:max-w-6xl w-full max-h-[90vh] lg:max-h-[88vh] flex flex-col lg:grid lg:grid-cols-12 lg:grid-rows-[auto_1fr_auto] overflow-hidden shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200">
             {/* Modal Top Bar */}
-            <div className="p-4 border-b border-stone-100 flex items-center justify-between bg-stone-50">
+            <div className="p-4 border-b border-stone-100 flex items-center justify-between bg-stone-50 shrink-0 lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:border-l lg:border-stone-200">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 p-0.5 shrink-0 shadow-2xs">
                   <div className="w-full h-full bg-white rounded-full overflow-hidden flex items-center justify-center">
@@ -601,19 +613,21 @@ export const InstagramSection: React.FC = () => {
               </div>
 
               <button
-                onClick={() => setActiveModalPost(null)}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200 transition-colors"
+                onClick={handleCloseModal}
+                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200 transition-colors cursor-pointer"
                 aria-label="Tutup Postingan"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-6 overflow-y-auto space-y-4">
+            {/* Modal Body: Stacked scroll on Mobile, 2-column side-by-side on Laptop/PC */}
+            <div className="p-6 overflow-y-auto space-y-4 flex-1 min-h-0 lg:contents">
+              {/* Media Column (Top on Mobile, Left 7 cols on Desktop) */}
+              <div className="lg:col-start-1 lg:col-span-7 lg:row-start-1 lg:row-span-3 lg:bg-stone-50/70 lg:p-6 lg:flex lg:flex-col lg:items-center lg:justify-center lg:overflow-y-auto">
               {/* Media Display: Video/Reels Player or Image Banner */}
               {activeModalPost.mediaType === 'REEL' || activeModalPost.mediaType === 'VIDEO' ? (
-                <div className="space-y-2.5">
+                <div className="w-full lg:max-w-md space-y-2.5">
                   <div className="rounded-xl sm:rounded-2xl overflow-hidden w-full bg-stone-950 border border-stone-800 shadow-md relative flex items-center justify-center min-h-[420px] sm:min-h-[500px]">
                     {videoPlayerMode === 'video' && activeModalPost.videoUrl ? (
                       <video
@@ -683,10 +697,10 @@ export const InstagramSection: React.FC = () => {
                   </div>
                 </div>
               ) : activeModalSlides.length > 0 ? (
-                <div className="space-y-3">
-                  {/* Slide Stage (Support single image & multi-slide carousel without cropping) */}
+                <div className="w-full space-y-3 flex flex-col items-center">
+                  {/* Slide Stage: ukuran frame mengikuti rasio gambar penuh tanpa bar hitam */}
                   <div
-                    className="relative rounded-xl sm:rounded-2xl overflow-hidden w-full bg-stone-950 border border-stone-200 shadow-sm flex items-center justify-center min-h-[260px] max-h-[520px] select-none"
+                    className="relative rounded-xl sm:rounded-2xl overflow-hidden w-full lg:w-fit lg:max-w-full bg-stone-100 border border-stone-200/80 shadow-xs select-none"
                     onTouchStart={(e) => {
                       touchStartXRef.current = e.touches[0]?.clientX ?? null;
                     }}
@@ -711,14 +725,16 @@ export const InstagramSection: React.FC = () => {
                           controls
                           playsInline
                           referrerPolicy="no-referrer"
-                          className="w-full max-h-[500px] object-contain bg-black"
+                          className="w-full h-auto max-h-[70vh] lg:w-auto lg:max-w-full lg:max-h-[72vh] block bg-black"
                         />
                       ) : (
                         <img
                           key={currentSlide.id}
                           src={currentSlide.mediaUrl}
                           alt={`${activeModalPost.shortSnippet} - Slide ${activeSlideIndex + 1}`}
-                          className="w-full max-h-[500px] object-contain"
+                          onClick={() => setIsFullscreen(true)}
+                          title="Klik untuk memperbesar layar penuh"
+                          className="w-full h-auto lg:w-auto lg:max-w-full lg:max-h-[72vh] block cursor-zoom-in"
                           referrerPolicy="no-referrer"
                           onError={(e) => {
                             const target = e.currentTarget;
@@ -729,6 +745,24 @@ export const InstagramSection: React.FC = () => {
                             }
                           }}
                         />
+                      );
+                    })()}
+
+                    {/* Tombol Layar Penuh (Fullscreen) */}
+                    {(() => {
+                      const currentSlide = activeModalSlides[activeSlideIndex] || activeModalSlides[0];
+                      if (!currentSlide || currentSlide.mediaType === 'VIDEO') return null;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => setIsFullscreen(true)}
+                          aria-label="Lihat layar penuh"
+                          title="Layar penuh"
+                          className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-stone-950/65 hover:bg-orange-600 backdrop-blur-xs text-white text-[11px] font-semibold shadow-sm transition-colors cursor-pointer"
+                        >
+                          <Maximize2 className="w-3.5 h-3.5" />
+                          <span className="hidden sm:inline">Layar Penuh</span>
+                        </button>
                       );
                     })()}
 
@@ -743,7 +777,7 @@ export const InstagramSection: React.FC = () => {
                           type="button"
                           onClick={handlePrevSlide}
                           aria-label="Slide sebelumnya"
-                          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-stone-950/70 hover:bg-orange-600 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+                          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-stone-950/65 hover:bg-orange-600 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
                         >
                           <ChevronLeft className="w-5 h-5" />
                         </button>
@@ -752,7 +786,7 @@ export const InstagramSection: React.FC = () => {
                           type="button"
                           onClick={handleNextSlide}
                           aria-label="Slide berikutnya"
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-stone-950/70 hover:bg-orange-600 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-stone-950/65 hover:bg-orange-600 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
                         >
                           <ChevronRight className="w-5 h-5" />
                         </button>
@@ -779,7 +813,7 @@ export const InstagramSection: React.FC = () => {
 
                   {/* Thumbnail Strip for Quick Jump between Slides */}
                   {activeModalSlides.length > 1 && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                    <div className="w-full flex items-center lg:justify-center gap-2 overflow-x-auto pb-1 scrollbar-none">
                       {activeModalSlides.map((slide, idx) => (
                         <button
                           key={slide.id}
@@ -812,7 +846,10 @@ export const InstagramSection: React.FC = () => {
                   )}
                 </div>
               ) : null}
+              </div>
 
+              {/* Caption & Details Column (Stacked on Mobile, Right 5 cols independently scrollable on Desktop) */}
+              <div className="space-y-4 lg:col-start-8 lg:col-span-5 lg:row-start-2 lg:p-6 lg:overflow-y-auto lg:border-l lg:border-stone-200">
               <div className="p-4 rounded-xl bg-stone-900 text-white text-xs space-y-2">
                 <div className="text-amber-400 font-mono text-[10px] uppercase">
                   PENGUMUMAN RESMI FAST UHN SUGRIWA
@@ -837,10 +874,11 @@ export const InstagramSection: React.FC = () => {
                   </span>
                 ))}
               </div>
+              </div>
             </div>
 
             {/* Modal Actions */}
-            <div className="p-4 border-t border-stone-100 bg-stone-50 flex items-center justify-between">
+            <div className="p-4 border-t border-stone-100 bg-stone-50 flex items-center justify-between shrink-0 lg:col-start-8 lg:col-span-5 lg:row-start-3 lg:border-l lg:border-stone-200">
               <div className="flex items-center gap-3 text-xs text-stone-600">
                 <span className="flex items-center gap-1 text-rose-600 font-bold">
                   <Heart className="w-4 h-4 fill-rose-600" />
@@ -854,8 +892,8 @@ export const InstagramSection: React.FC = () => {
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setActiveModalPost(null)}
-                  className="px-3 py-1.5 rounded-lg text-stone-600 text-xs font-semibold hover:bg-stone-200"
+                  onClick={handleCloseModal}
+                  className="px-3 py-1.5 rounded-lg text-stone-600 text-xs font-semibold hover:bg-stone-200 cursor-pointer"
                 >
                   Tutup
                 </button>
@@ -871,6 +909,127 @@ export const InstagramSection: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Fullscreen Image Lightbox */}
+      {isFullscreen && activeModalPost && activeModalSlides.length > 0 && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pratinjau Layar Penuh"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsFullscreen(false);
+            }
+          }}
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartXRef.current === null || activeModalSlides.length <= 1) return;
+            const deltaX = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+            touchStartXRef.current = null;
+            if (Math.abs(deltaX) > 40) {
+              if (deltaX < 0) handleNextSlide();
+              else handlePrevSlide();
+            }
+          }}
+          className="fixed inset-0 z-[60] bg-black/95 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 select-none animate-in fade-in duration-150"
+        >
+          {/* Top Controls */}
+          <div className="fixed top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
+            {activeModalSlides.length > 1 ? (
+              <div className="pointer-events-auto px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-white text-xs font-bold tracking-wide">
+                {activeSlideIndex + 1} / {activeModalSlides.length}
+              </div>
+            ) : (
+              <div />
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(false)}
+              aria-label="Tutup layar penuh"
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/15 hover:bg-orange-600 backdrop-blur-md text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+              <span>Tutup</span>
+            </button>
+          </div>
+
+          {/* Fullscreen Image / Video */}
+          {(() => {
+            const currentSlide = activeModalSlides[activeSlideIndex] || activeModalSlides[0];
+            if (!currentSlide) return null;
+            return currentSlide.mediaType === 'VIDEO' ? (
+              <video
+                key={`fs-${currentSlide.id}`}
+                src={currentSlide.mediaUrl}
+                poster={currentSlide.thumbnailUrl}
+                controls
+                autoPlay
+                playsInline
+                referrerPolicy="no-referrer"
+                className="max-w-[96vw] max-h-[90vh] w-auto h-auto rounded-lg shadow-2xl"
+              />
+            ) : (
+              <img
+                key={`fs-${currentSlide.id}`}
+                src={currentSlide.mediaUrl}
+                alt={`${activeModalPost.shortSnippet} - Slide ${activeSlideIndex + 1}`}
+                className="max-w-[96vw] max-h-[90vh] w-auto h-auto object-contain rounded-lg shadow-2xl"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (currentSlide.thumbnailUrl && target.src !== currentSlide.thumbnailUrl) {
+                    target.src = currentSlide.thumbnailUrl;
+                  } else {
+                    target.src = '/fast_instagram_profile.webp';
+                  }
+                }}
+              />
+            );
+          })()}
+
+          {/* Fullscreen Prev/Next Navigation */}
+          {activeModalSlides.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={handlePrevSlide}
+                aria-label="Slide sebelumnya"
+                className="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-orange-600 backdrop-blur-md text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNextSlide}
+                aria-label="Slide berikutnya"
+                className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-orange-600 backdrop-blur-md text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+
+              <div className="fixed bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md">
+                {activeModalSlides.map((slide, idx) => (
+                  <button
+                    key={`fs-dot-${slide.id}`}
+                    type="button"
+                    onClick={() => setActiveSlideIndex(idx)}
+                    aria-label={`Lihat slide ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      idx === activeSlideIndex
+                        ? 'w-6 bg-amber-400'
+                        : 'w-2 bg-white/50 hover:bg-white/85'
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
     </section>
