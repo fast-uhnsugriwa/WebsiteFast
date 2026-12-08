@@ -8,12 +8,15 @@ import { InstagramSection } from './components/InstagramSection';
 import { SainsInformasiPage } from './components/SainsInformasiPage';
 import { DosenProfilePage } from './components/DosenProfilePage';
 import { DosenDetailPage } from './components/DosenDetailPage';
+import { ResearchDirectoryPage } from './components/ResearchDirectoryPage';
+import { ResearchGroupPage } from './components/ResearchGroupPage';
 import { AcademicModal } from './components/AcademicModal';
 import { Footer } from './components/Footer';
 import { CinematicLightBackground } from './components/CinematicLightBackground';
 import { GeometricConstellationCanvas } from './components/GeometricConstellationCanvas';
 import { NavDropdownItem, DosenProfile } from './types';
 import { getDosenBySlug } from './data/dosen';
+import { getResearchGroupBySlug, ResearchGroup } from './data/researchGroups';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 
@@ -21,7 +24,9 @@ type RouteState =
   | { page: 'home' }
   | { page: 'sains-informasi' }
   | { page: 'dosen' }
-  | { page: 'dosen-detail'; dosen: DosenProfile };
+  | { page: 'dosen-detail'; dosen: DosenProfile }
+  | { page: 'research-list' }
+  | { page: 'research-detail'; group: ResearchGroup };
 
 const DEFAULT_TITLE = 'Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa';
 
@@ -47,6 +52,19 @@ function resolveRouteFromLocation(): RouteState {
 
   if (pathname === '/sains-informasi' || pathname === '/prodi-sains-informasi') {
     return { page: 'sains-informasi' };
+  }
+
+  if (pathname === '/riset') {
+    return { page: 'research-list' };
+  }
+
+  if (pathname.startsWith('/riset/')) {
+    const slug = decodeURIComponent(pathname.slice('/riset/'.length));
+    const found = getResearchGroupBySlug(slug);
+    if (found) {
+      return { page: 'research-detail', group: found };
+    }
+    return { page: 'research-list' };
   }
 
   // Backward compatibility for legacy hash URLs
@@ -126,6 +144,24 @@ export default function App() {
     [navigateTo]
   );
 
+  const handleNavigateResearchList = useCallback(() => {
+    navigateTo('/riset');
+  }, [navigateTo]);
+
+  const handleSelectResearchGroup = useCallback(
+    (slug: string) => {
+      navigateTo(`/riset/${slug}`);
+    },
+    [navigateTo]
+  );
+
+  const handleNavigateResearchGroup = useCallback(
+    (url: string) => {
+      navigateTo(url);
+    },
+    [navigateTo]
+  );
+
   const handleExplorePrograms = () => {
     const scrollToTarget = () => {
       const el = document.getElementById('program-studi');
@@ -157,6 +193,10 @@ export default function App() {
   const handleSelectNavItem = (item: NavDropdownItem) => {
     if (item.id === 'profil-dosen') {
       handleNavigateDosen();
+      return;
+    }
+    if (item.id === 'kelompok-riset' || item.id === 'riset-game-technology') {
+      handleNavigateResearchList();
       return;
     }
     setSelectedDetailItem(item);
@@ -202,6 +242,20 @@ export default function App() {
             dosen={route.dosen}
             onNavigateHome={handleNavigateHome}
             onNavigateDosenList={handleNavigateDosen}
+            onNavigateResearchGroup={handleNavigateResearchGroup}
+          />
+        ) : route.page === 'research-list' ? (
+          <ResearchDirectoryPage
+            onNavigateHome={handleNavigateHome}
+            onSelectResearchGroup={handleSelectResearchGroup}
+            onSelectDosen={handleSelectDosen}
+          />
+        ) : route.page === 'research-detail' ? (
+          <ResearchGroupPage
+            group={route.group}
+            onNavigateHome={handleNavigateHome}
+            onNavigateResearchList={handleNavigateResearchList}
+            onSelectDosen={handleSelectDosen}
           />
         ) : (
           <SainsInformasiPage onBackToHome={handleNavigateHome} />
@@ -223,6 +277,7 @@ export default function App() {
         onSelectNavItem={handleSelectNavItem}
         onNavigateHome={handleNavigateHome}
         onNavigateDosen={handleNavigateDosen}
+        onNavigateResearch={handleNavigateResearchList}
         onNavigateSainsInformasi={handleNavigateSainsInformasi}
       />
 

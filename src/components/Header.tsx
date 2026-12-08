@@ -21,7 +21,13 @@ interface HeaderProps {
   onNavigateHome: () => void;
   onNavigateDosen: () => void;
   onNavigateSainsInformasi: () => void;
-  currentPage: 'home' | 'sains-informasi' | 'dosen' | 'dosen-detail';
+  currentPage:
+    | 'home'
+    | 'sains-informasi'
+    | 'dosen'
+    | 'dosen-detail'
+    | 'research-list'
+    | 'research-detail';
 }
 
 export const Header: React.FC<HeaderProps> = ({

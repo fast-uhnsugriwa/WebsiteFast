@@ -33,6 +33,13 @@ export const NAVIGATION_MENUS: NavMenu[] = [
     slug: 'riset',
     items: [
       {
+        id: 'kelompok-riset',
+        title: 'Kelompok Riset',
+        description: 'Direktori kelompok riset dosen Fakultas Sains dan Teknologi lintas program studi.',
+        category: 'riset',
+        badge: 'Direktori Riset'
+      },
+      {
         id: 'kegiatan-penelitian',
         title: 'Kegiatan Penelitian',
         description: 'Fokus riset terapan kecerdasan buatan, visual computing, sains data, dan digitalisasi kearifan lokal Bali.',

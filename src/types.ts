@@ -175,6 +175,11 @@ export interface DosenProfile {
   projectsAndPublications?: DosenProjectItem[];
   courses?: string[];
   education?: DosenEducationItem[];
+  researchGroup?: {
+    name: string;
+    role: string;
+    url: string;
+  };
   manualPublications?: AutoPublication[];
   disableAutoPublications?: boolean;
 }

@@ -2,7 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { getDosenBySlug } from './src/data/dosen';
-import { injectDirectoryHtml, injectDosenHtml } from './scripts/prerenderDosen';
+import { getResearchGroupBySlug } from './src/data/researchGroups';
+import {
+  injectDirectoryHtml,
+  injectDosenHtml,
+  injectResearchDirectoryHtml,
+  injectResearchGroupHtml
+} from './scripts/prerenderDosen';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -31,6 +37,23 @@ app.get('/dosen/:slug', (req, res) => {
   }
   const directoryHtml = injectDirectoryHtml(readBaseHtml());
   return res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(directoryHtml);
+});
+
+// Explicit /riset directory route
+app.get(['/riset', '/riset/'], (_req, res) => {
+  const html = injectResearchDirectoryHtml(readBaseHtml());
+  res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
+});
+
+// Explicit /riset/:slug route with Cheerio + JSON-LD ResearchOrganization pre-injection
+app.get('/riset/:slug', (req, res) => {
+  const group = getResearchGroupBySlug(req.params.slug);
+  if (group) {
+    const html = injectResearchGroupHtml(readBaseHtml(), group);
+    return res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
+  }
+  const html = injectResearchDirectoryHtml(readBaseHtml());
+  return res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
 });
 
 // SPA fallback for all other client-side routes

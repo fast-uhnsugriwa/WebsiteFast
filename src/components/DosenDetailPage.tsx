@@ -24,12 +24,14 @@ interface DosenDetailPageProps {
   dosen: DosenProfile;
   onNavigateHome: () => void;
   onNavigateDosenList: () => void;
+  onNavigateResearchGroup: (url: string) => void;
 }
 
 export const DosenDetailPage: React.FC<DosenDetailPageProps> = ({
   dosen,
   onNavigateHome,
-  onNavigateDosenList
+  onNavigateDosenList,
+  onNavigateResearchGroup
 }) => {
   const [autoPublications, setAutoPublications] = useState<AutoPublication[]>(
     () => dosen.manualPublications || []
@@ -124,7 +126,7 @@ export const DosenDetailPage: React.FC<DosenDetailPageProps> = ({
               Dosen & Tenaga Pendidik
             </a>
             <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-            <span className="text-stone-900 font-bold">{dosen.shortName}</span>
+            <span className="text-stone-900 font-bold">{dosen.name}</span>
           </nav>
 
           <a
@@ -179,10 +181,30 @@ export const DosenDetailPage: React.FC<DosenDetailPageProps> = ({
                     </p>
                     {dosen.jabatanEn && (
                       <p className="text-xs font-semibold text-stone-600 italic leading-snug">
-                        {dosen.jabatanEn}
+                        ({dosen.jabatanEn})
                       </p>
                     )}
                   </div>
+
+                  {dosen.researchGroup && (
+                    <a
+                      href={dosen.researchGroup.url}
+                      onClick={(e) =>
+                        handleLinkClick(e, () => onNavigateResearchGroup(dosen.researchGroup!.url))
+                      }
+                      className="mt-2 p-3 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 border border-[#FFA500]/50 text-left flex items-center justify-between gap-2 transition-colors group"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-orange-700">
+                          {dosen.researchGroup.role}
+                        </div>
+                        <div className="text-xs font-bold text-stone-900 group-hover:text-orange-700 transition-colors leading-snug mt-0.5">
+                          {dosen.researchGroup.name}
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-orange-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                    </a>
+                  )}
 
                   <div className="pt-2 border-t border-stone-100 flex items-start gap-2 text-left text-xs text-stone-600 leading-relaxed">
                     <Building2 className="w-4 h-4 text-[#FFA500] shrink-0 mt-0.5" />

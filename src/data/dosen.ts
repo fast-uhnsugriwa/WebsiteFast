@@ -382,15 +382,21 @@ export const DOSEN_PROFILES: DosenProfile[] = [
     nip: '19980303 202505 1 005',
     nuptk: '2635776677130272',
     golongan: 'III/b',
-    jabatan: 'Dosen Asisten Ahli — Bidang Teknologi Permainan & Media Interaktif',
-    jabatanEn: 'Assistant Professor in Game Technology & Interactive Media',
+    jabatan:
+      'Principal Investigator & Research Group Lead — Game Technology and Digital Cultural Heritage',
+    jabatanEn: 'Assistant Professor, Department of Informatics',
     unitKerja: FAST_UNIT_KERJA,
-    prodi: 'S1 Informatika',
+    prodi: 'Department of Informatics (S1 Informatika)',
     email: 'anommahartha@uhnsugriwa.ac.id',
     foto: '/Foto FAST/I Made Anom Mahartha Dinata.png',
     rumpunIlmu: 'Teknologi Permainan & Media Interaktif',
     pohonIlmu: 'Teknologi Permainan (Game Technology)',
     rantingIlmu: 'Serious Games, Gim Puzzle Edukasi & Pelestarian Budaya Digital',
+    researchGroup: {
+      name: 'Game Technology and Digital Cultural Heritage Research Group',
+      role: 'Head / Principal Investigator & Research Group Lead',
+      url: '/riset/game-technology'
+    },
     researchSummary:
       'Berfokus pada perancangan gim edukasi (serious games), gim puzzle pelestarian aksara Bali, gamifikasi media pembelajaran interaktif, serta pelestarian warisan budaya digital (Digital Cultural Heritage).',
     researchInterests: [
@@ -401,7 +407,7 @@ export const DOSEN_PROFILES: DosenProfile[] = [
     ],
     academicLinks: [
       {
-        label: 'Google Scholar (IMAM DINATA)',
+        label: 'Google Scholar',
         url: 'https://scholar.google.com/citations?view_op=search_authors&mauthors=I+Made+Anom+Mahartha+Dinata',
         type: 'scholar'
       },

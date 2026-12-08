@@ -26,6 +26,7 @@ interface FooterProps {
   onSelectNavItem: (item: NavDropdownItem) => void;
   onNavigateHome: () => void;
   onNavigateDosen: () => void;
+  onNavigateResearch: () => void;
   onNavigateSainsInformasi: () => void;
 }
 
@@ -33,6 +34,7 @@ export const Footer: React.FC<FooterProps> = ({
   onSelectNavItem,
   onNavigateHome,
   onNavigateDosen,
+  onNavigateResearch,
   onNavigateSainsInformasi
 }) => {
   const scrollToTop = () => {
@@ -288,6 +290,19 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   Program Indonesia Pintar Kuliah (PIPK)
                 </button>
+              </li>
+              <li>
+                <a
+                  href="/riset"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigateResearch();
+                  }}
+                  className="hover:text-amber-300 hover:translate-x-1 transition-all text-left block cursor-pointer"
+                >
+                  Kelompok Riset FAST
+                </a>
               </li>
               <li>
                 <button

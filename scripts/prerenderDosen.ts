@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as cheerio from 'cheerio';
-import { DOSEN_PROFILES } from '../src/data/dosen';
+import { DOSEN_PROFILES, getDosenBySlug } from '../src/data/dosen';
+import { RESEARCH_GROUPS, ResearchGroup } from '../src/data/researchGroups';
 import { DosenProfile } from '../src/types';
 
 export const SITE_ORIGIN = 'https://fast.uhnsugriwa.ac.id';
@@ -97,12 +98,13 @@ export function buildDosenFallbackHtml(dosen: DosenProfile): string {
   return `
 <main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif;color:#1c1917;line-height:1.6;">
   <nav aria-label="Breadcrumb" style="font-size:13px;margin-bottom:20px;color:#57534e;">
-    <a href="/">Beranda</a> &gt; <a href="/dosen">Dosen &amp; Tenaga Pendidik</a> &gt; <span>${escapeHtml(dosen.shortName)}</span>
+    <a href="/">Beranda</a> &gt; <a href="/dosen">Dosen &amp; Tenaga Pendidik</a> &gt; <span>${escapeHtml(dosen.name)}</span>
   </nav>
   <header style="margin-bottom:24px;">
     <h1 style="font-size:28px;font-weight:800;margin:0 0 8px;">${escapeHtml(dosen.name)}</h1>
     <p style="font-size:16px;font-weight:700;color:#c2410c;margin:0 0 4px;">${escapeHtml(dosen.jabatan)}</p>
-    ${dosen.jabatanEn ? `<p style="font-size:14px;font-style:italic;color:#44403c;margin:0 0 8px;">${escapeHtml(dosen.jabatanEn)}</p>` : ''}
+    ${dosen.jabatanEn ? `<p style="font-size:14px;font-style:italic;color:#44403c;margin:0 0 8px;">(${escapeHtml(dosen.jabatanEn)})</p>` : ''}
+    ${dosen.researchGroup ? `<p style="margin:0 0 8px;"><strong>${escapeHtml(dosen.researchGroup.role)}:</strong> <a href="${escapeHtml(dosen.researchGroup.url)}">${escapeHtml(dosen.researchGroup.name)}</a></p>` : ''}
     <p style="margin:0 0 8px;">${escapeHtml(dosen.unitKerja)}</p>
     ${dosen.email ? `<p style="margin:0 0 6px;">Email Institusi: <a href="mailto:${escapeHtml(dosen.email)}">${escapeHtml(dosen.email)}</a></p>` : ''}
     <p style="font-size:13px;color:#57534e;margin:0;">NIP: ${escapeHtml(dosen.nip)}${dosen.nuptk ? ` | NUPTK: ${escapeHtml(dosen.nuptk)}` : ''}</p>
@@ -209,6 +211,165 @@ export function injectDirectoryHtml(baseHtml: string): string {
   return $.html();
 }
 
+export function injectResearchDirectoryHtml(baseHtml: string): string {
+  const $ = cheerio.load(baseHtml);
+  const canonicalUrl = `${SITE_ORIGIN}/riset`;
+  const titleText =
+    'Kelompok Riset & Inovasi — Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa';
+  const descriptionText =
+    'Direktori resmi kelompok riset dosen Fakultas Sains dan Teknologi Universitas Hindu Negeri I Gusti Bagus Sugriwa Denpasar.';
+
+  const listJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Kelompok Riset Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Denpasar',
+    url: canonicalUrl,
+    itemListElement: RESEARCH_GROUPS.map((g, idx) => {
+      const lead = getDosenBySlug(g.leadSlug);
+      return {
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'ResearchOrganization',
+          name: g.name,
+          url: `${SITE_ORIGIN}/riset/${g.slug}`,
+          ...(lead
+            ? {
+                member: {
+                  '@type': 'Person',
+                  name: lead.name,
+                  ...(lead.email ? { email: `mailto:${lead.email}` } : {}),
+                  url: `${SITE_ORIGIN}/dosen/${lead.slug}`
+                }
+              }
+            : {})
+        }
+      };
+    })
+  };
+
+  const groupsHtml = RESEARCH_GROUPS.map((g) => {
+    const lead = getDosenBySlug(g.leadSlug);
+    return (
+      `<li style="margin-bottom:14px;">` +
+      `<a href="/riset/${escapeHtml(g.slug)}"><strong>${escapeHtml(g.name)}</strong></a> — ${escapeHtml(g.nameId)}` +
+      (lead
+        ? `<br />${escapeHtml(g.leadRoleTitle)}: <a href="/dosen/${escapeHtml(lead.slug)}">${escapeHtml(lead.name)}</a>` +
+          (lead.email ? ` (<a href="mailto:${escapeHtml(lead.email)}">${escapeHtml(lead.email)}</a>)` : '')
+        : '') +
+      `</li>`
+    );
+  }).join('\n');
+
+  $('title').text(titleText);
+  $('meta[name="description"]').attr('content', descriptionText);
+  $('meta[property="og:title"]').attr('content', titleText);
+  $('meta[property="og:description"]').attr('content', descriptionText);
+  $('link[rel="canonical"]').remove();
+  $('meta[property="og:url"]').remove();
+  $('script[type="application/ld+json"]').remove();
+
+  $('head').append(
+    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />\n` +
+      `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />\n` +
+      `<script type="application/ld+json">${JSON.stringify(listJsonLd)}</script>\n`
+  );
+
+  $('#root').html(
+    `<main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif;color:#1c1917;line-height:1.6;">` +
+      `<nav aria-label="Breadcrumb"><a href="/">Beranda</a> &gt; <span>Riset &amp; Kelompok Riset</span></nav>` +
+      `<h1>Kelompok Riset Dosen Fakultas Sains dan Teknologi</h1>` +
+      `<p>Direktori kelompok riset Fakultas Sains dan Teknologi, Universitas Hindu Negeri I Gusti Bagus Sugriwa Denpasar.</p>` +
+      `<ul>${groupsHtml}</ul>` +
+      `</main>`
+  );
+
+  return $.html();
+}
+
+export function injectResearchGroupHtml(baseHtml: string, group: ResearchGroup): string {
+  const $ = cheerio.load(baseHtml);
+  const canonicalUrl = `${SITE_ORIGIN}/riset/${group.slug}`;
+  const lead = getDosenBySlug(group.leadSlug);
+  const titleText = `${group.name} — Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa`;
+  const descriptionText = `${group.nameId}, ${group.departmentLabel}.${lead ? ` ${group.leadRoleTitle}: ${lead.name}${lead.email ? ` (${lead.email})` : ''}.` : ''}`;
+
+  const researchGroupJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ResearchOrganization',
+    name: group.name,
+    alternateName: group.nameId,
+    url: canonicalUrl,
+    description: descriptionText,
+    parentOrganization: {
+      '@type': 'CollegeOrUniversity',
+      name: 'Universitas Hindu Negeri I Gusti Bagus Sugriwa Denpasar',
+      department: {
+        '@type': 'EducationalOrganization',
+        name: 'Fakultas Sains dan Teknologi',
+        url: `${SITE_ORIGIN}/`
+      },
+      url: 'https://uhnsugriwa.ac.id/'
+    },
+    ...(lead
+      ? {
+          member: {
+            '@type': 'Person',
+            name: lead.name,
+            jobTitle: lead.jabatanEn ? `${lead.jabatan} (${lead.jabatanEn})` : lead.jabatan,
+            ...(lead.email ? { email: `mailto:${lead.email}` } : {}),
+            url: `${SITE_ORIGIN}/dosen/${lead.slug}`
+          }
+        }
+      : {})
+  };
+
+  const focusHtml = group.focusAreas.map((f) => `<li>${escapeHtml(f)}</li>`).join('');
+  const projectsHtml = group.projects
+    .map(
+      (p) =>
+        `<li><strong>${escapeHtml(p.title)}</strong> (${escapeHtml(p.year)}) — ${escapeHtml(p.description)}${
+          p.url ? ` <a href="${escapeHtml(p.url)}">${escapeHtml(p.url)}</a>` : ''
+        }</li>`
+    )
+    .join('');
+
+  $('title').text(titleText);
+  $('meta[name="description"]').attr('content', descriptionText);
+  $('meta[property="og:title"]').attr('content', titleText);
+  $('meta[property="og:description"]').attr('content', descriptionText);
+  $('link[rel="canonical"]').remove();
+  $('meta[property="og:url"]').remove();
+  $('script[type="application/ld+json"]').remove();
+
+  $('head').append(
+    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />\n` +
+      `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />\n` +
+      `<script type="application/ld+json">${JSON.stringify(researchGroupJsonLd)}</script>\n`
+  );
+
+  $('#root').html(
+    `<main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif;color:#1c1917;line-height:1.6;">` +
+      `<nav aria-label="Breadcrumb"><a href="/">Beranda</a> &gt; <a href="/riset">Riset &amp; Kelompok Riset</a> &gt; <span>${escapeHtml(group.name)}</span></nav>` +
+      `<h1>${escapeHtml(group.name)}</h1>` +
+      `<p>${escapeHtml(group.nameId)} — ${escapeHtml(group.departmentLabel)}.</p>` +
+      (lead
+        ? `<section><h2>${escapeHtml(group.leadRoleTitle)}</h2>` +
+          `<p><a href="/dosen/${escapeHtml(lead.slug)}"><strong>${escapeHtml(lead.name)}</strong></a></p>` +
+          `<p>${escapeHtml(lead.jabatan)}${lead.jabatanEn ? ` (${escapeHtml(lead.jabatanEn)})` : ''}</p>` +
+          (lead.email
+            ? `<p>Email Institusi: <a href="mailto:${escapeHtml(lead.email)}">${escapeHtml(lead.email)}</a></p>`
+            : '') +
+          `</section>`
+        : '') +
+      `<section><h2>Fokus Riset</h2><ul>${focusHtml}</ul></section>` +
+      `<section><h2>Proyek Riset Unggulan</h2><ol>${projectsHtml}</ol></section>` +
+      `</main>`
+  );
+
+  return $.html();
+}
+
 export function injectHomeFallbackHtml(baseHtml: string): string {
   const $ = cheerio.load(baseHtml);
   if ($('#root').html()?.trim()) return $.html();
@@ -216,7 +377,7 @@ export function injectHomeFallbackHtml(baseHtml: string): string {
   $('#root').html(
     `<main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:Inter,system-ui,sans-serif;color:#1c1917;">` +
       `<h1>Fakultas Sains dan Teknologi — UHN I Gusti Bagus Sugriwa Denpasar</h1>` +
-      `<nav><a href="/">Beranda</a> | <a href="/dosen">Dosen &amp; Tenaga Pendidik</a> | <a href="/sains-informasi">S1 Sains Informasi</a></nav>` +
+      `<nav><a href="/">Beranda</a> | <a href="/dosen">Dosen &amp; Tenaga Pendidik</a> | <a href="/riset">Kelompok Riset</a> | <a href="/sains-informasi">S1 Sains Informasi</a></nav>` +
       `</main>`
   );
   return $.html();
@@ -248,8 +409,21 @@ function runPrerender() {
     fs.writeFileSync(outFile, injectDosenHtml(baseHtml, dosen), 'utf-8');
   }
 
+  // 4. Buat halaman direktori riset dist/riset.html & tiap kelompok riset dist/riset/[slug].html
+  fs.writeFileSync(path.join(distDir, 'riset.html'), injectResearchDirectoryHtml(baseHtml), 'utf-8');
+
+  const risetSubDir = path.join(distDir, 'riset');
+  fs.mkdirSync(risetSubDir, { recursive: true });
+  for (const group of RESEARCH_GROUPS) {
+    fs.writeFileSync(
+      path.join(risetSubDir, `${group.slug}.html`),
+      injectResearchGroupHtml(baseHtml, group),
+      'utf-8'
+    );
+  }
+
   console.log(
-    `[prerenderDosen] Berhasil membuat dist/dosen.html dan ${DOSEN_PROFILES.length} halaman profil di dist/dosen/[slug].html`
+    `[prerenderDosen] Berhasil membuat dist/dosen.html, ${DOSEN_PROFILES.length} halaman profil di dist/dosen/[slug].html, dist/riset.html, dan ${RESEARCH_GROUPS.length} halaman di dist/riset/[slug].html`
   );
 }
 
