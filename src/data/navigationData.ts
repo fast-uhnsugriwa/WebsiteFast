@@ -359,7 +359,7 @@ export const DETAIL_CONTENTS: Record<string, DetailContent> = {
     ],
     actionLink: {
       label: 'Lihat Direktori Lengkap Dosen & Pegawai',
-      url: '#dosen',
+      url: '/dosen',
       isExternal: false
     },
     contactPerson: {

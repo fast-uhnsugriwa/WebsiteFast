@@ -25,12 +25,14 @@ const TikTokIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' })
 interface FooterProps {
   onSelectNavItem: (item: NavDropdownItem) => void;
   onNavigateHome: () => void;
+  onNavigateDosen: () => void;
   onNavigateSainsInformasi: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onSelectNavItem,
   onNavigateHome,
+  onNavigateDosen,
   onNavigateSainsInformasi
 }) => {
   const scrollToTop = () => {
@@ -333,19 +335,17 @@ export const Footer: React.FC<FooterProps> = ({
             </h3>
             <ul className="space-y-2 text-stone-400">
               <li>
-                <button
-                  onClick={() =>
-                    onSelectNavItem({
-                      id: 'profil-dosen',
-                      title: 'Profil Dosen',
-                      description: 'Dosen FAST',
-                      category: 'akademik'
-                    })
-                  }
+                <a
+                  href="/dosen"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigateDosen();
+                  }}
                   className="hover:text-amber-300 hover:translate-x-1 transition-all text-left block cursor-pointer"
                 >
-                  Profil Dosen
-                </button>
+                  Dosen & Tenaga Pendidik
+                </a>
               </li>
               <li>
                 <button

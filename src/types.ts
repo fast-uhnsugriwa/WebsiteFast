@@ -116,3 +116,65 @@ export interface MbkmActivity {
   sksMbkm: string;
   keterangan: string;
 }
+
+export interface DosenAcademicLink {
+  label: string;
+  url: string;
+  type: 'scholar' | 'sinta' | 'orcid' | 'website';
+}
+
+export interface DosenProjectItem {
+  title: string;
+  description: string;
+  year?: string;
+  tag?: string;
+}
+
+export interface DosenEducationItem {
+  degree: string;
+  major: string;
+  institution: string;
+  year: string;
+}
+
+export interface AutoPublication {
+  id: string;
+  title: string;
+  year: number | null;
+  journal: string;
+  url: string;
+  doi?: string;
+  authors: string[];
+  authorOrder: number;
+  authorRole: 'first' | 'coauthor';
+  citedByCount: number;
+  badges: string[];
+}
+
+export interface DosenProfile {
+  slug: string;
+  id: string;
+  role: 'dosen' | 'pegawai';
+  name: string;
+  shortName: string;
+  nip: string;
+  nuptk?: string;
+  golongan: string;
+  jabatan: string;
+  jabatanEn?: string;
+  unitKerja: string;
+  prodi?: string;
+  email?: string;
+  foto: string;
+  rumpunIlmu: string;
+  pohonIlmu: string;
+  rantingIlmu: string;
+  researchSummary: string;
+  researchInterests: string[];
+  academicLinks?: DosenAcademicLink[];
+  projectsAndPublications?: DosenProjectItem[];
+  courses?: string[];
+  education?: DosenEducationItem[];
+  manualPublications?: AutoPublication[];
+  disableAutoPublications?: boolean;
+}

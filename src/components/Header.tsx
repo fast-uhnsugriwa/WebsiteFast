@@ -19,13 +19,15 @@ import { NavDropdownItem } from '../types';
 interface HeaderProps {
   onSelectNavItem: (item: NavDropdownItem) => void;
   onNavigateHome: () => void;
+  onNavigateDosen: () => void;
   onNavigateSainsInformasi: () => void;
-  currentPage: 'home' | 'sains-informasi';
+  currentPage: 'home' | 'sains-informasi' | 'dosen' | 'dosen-detail';
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onSelectNavItem,
   onNavigateHome,
+  onNavigateDosen,
   onNavigateSainsInformasi,
   currentPage
 }) => {
@@ -141,9 +143,14 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="Navigasi Utama Fakultas"
             >
               {/* Beranda Link */}
-              <button
+              <a
                 id="nav-home-button"
-                onClick={onNavigateHome}
+                href="/"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onNavigateHome();
+                }}
                 className={`px-2.5 xl:px-3 py-2 text-xs xl:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
                   currentPage === 'home'
                     ? 'text-orange-600 bg-orange-50/80 font-bold'
@@ -151,7 +158,26 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 Beranda
-              </button>
+              </a>
+
+              {/* Direct Institutional Directory Link: Dosen & Tenaga Pendidik */}
+              <a
+                id="nav-dosen-button"
+                href="/dosen"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  setOpenDropdown(null);
+                  onNavigateDosen();
+                }}
+                className={`px-2.5 xl:px-3 py-2 text-xs xl:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  currentPage === 'dosen' || currentPage === 'dosen-detail'
+                    ? 'text-orange-600 bg-orange-50/80 font-bold'
+                    : 'text-stone-700 hover:text-orange-600 hover:bg-stone-50'
+                }`}
+              >
+                Dosen
+              </a>
 
               {/* Dynamic Dropdown Menus */}
               {NAVIGATION_MENUS.map((menu, index) => {
@@ -298,9 +324,12 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               {/* Home Link */}
-              <button
+              <a
                 id="mobile-nav-home"
-                onClick={() => {
+                href="/"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
                   onNavigateHome();
                   setMobileMenuOpen(false);
                 }}
@@ -312,7 +341,27 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <span>Beranda Fakultas</span>
                 <ArrowRight className="w-4 h-4 text-stone-400" />
-              </button>
+              </a>
+
+              {/* Mobile Direct Link: Dosen & Tenaga Pendidik */}
+              <a
+                id="mobile-nav-dosen"
+                href="/dosen"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onNavigateDosen();
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-between transition-colors ${
+                  currentPage === 'dosen' || currentPage === 'dosen-detail'
+                    ? 'bg-orange-50 text-orange-600'
+                    : 'text-stone-800 hover:bg-stone-50'
+                }`}
+              >
+                <span>Dosen & Tenaga Pendidik</span>
+                <ArrowRight className="w-4 h-4 text-stone-400" />
+              </a>
 
               {/* Accordion Menus with Smooth Animated Expand / Collapse */}
               {NAVIGATION_MENUS.map((menu) => {
