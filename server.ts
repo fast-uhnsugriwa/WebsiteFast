@@ -31,7 +31,7 @@ app.get(['/dosen', '/dosen/'], (_req, res) => {
 // Explicit /dosen/:slug profile route with Cheerio + JSON-LD Person pre-injection
 app.get('/dosen/:slug', (req, res) => {
   const dosen = getDosenBySlug(req.params.slug);
-  if (dosen) {
+  if (dosen && dosen.role === 'dosen') {
     const html = injectDosenHtml(readBaseHtml(), dosen);
     return res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(html);
   }

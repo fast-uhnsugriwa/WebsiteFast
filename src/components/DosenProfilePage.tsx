@@ -165,41 +165,54 @@ export const DosenProfilePage: React.FC<DosenProfilePageProps> = ({
         {/* Dosen Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6">
           {filteredDosen.map((dosen) => {
+            const isLecturer = dosen.role === 'dosen';
             const profileHref = `/dosen/${dosen.slug}`;
+            const photoContent = (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/20 to-transparent z-10" />
+
+                <img
+                  src={dosen.foto}
+                  alt={dosen.name}
+                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
+                  loading="lazy"
+                />
+
+                {/* Name & Title Overlay */}
+                <div className="absolute bottom-0 left-0 right-0 p-4 z-20">
+                  <h2 className="text-base font-extrabold text-white leading-snug drop-shadow-md">
+                    {dosen.name}
+                  </h2>
+                  <p className="text-amber-300 text-xs font-semibold mt-1 leading-tight line-clamp-2">
+                    {dosen.jabatan}
+                  </p>
+                </div>
+              </>
+            );
+
             return (
               <article
                 key={dosen.slug}
                 className="group flex flex-col bg-white/85 backdrop-blur-md rounded-2xl border border-stone-200/90 overflow-hidden hover:border-[#FFA500]/70 hover:shadow-xl hover:shadow-orange-900/5 hover:-translate-y-1 transition-all duration-300"
               >
-                {/* Photo Area (Clickable link to individual profile) */}
-                <a
-                  href={profileHref}
-                  onClick={(e) => handleSpaClick(e, () => onSelectDosen(dosen.slug))}
-                  className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100 flex-shrink-0 block"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/20 to-transparent z-10" />
-
-                  <img
-                    src={dosen.foto}
-                    alt={dosen.name}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
-                    loading="lazy"
-                  />
-
-                  {/* Name & Title Overlay */}
-                  <div className="absolute bottom-0 left-0 right-0 p-4 z-20">
-                    <h2 className="text-base font-extrabold text-white leading-snug drop-shadow-md">
-                      {dosen.name}
-                    </h2>
-                    <p className="text-amber-300 text-xs font-semibold mt-1 leading-tight line-clamp-2">
-                      {dosen.jabatan}
-                    </p>
+                {/* Photo Area (Clickable only for lecturers with individual profiles) */}
+                {isLecturer ? (
+                  <a
+                    href={profileHref}
+                    onClick={(e) => handleSpaClick(e, () => onSelectDosen(dosen.slug))}
+                    className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100 flex-shrink-0 block"
+                  >
+                    {photoContent}
+                  </a>
+                ) : (
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100 flex-shrink-0">
+                    {photoContent}
                   </div>
-                </a>
+                )}
 
                 {/* Card Details Area */}
                 <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3 bg-white/70">
-                  {dosen.role === 'dosen' ? (
+                  {isLecturer ? (
                     <div className="space-y-2.5">
                       {dosen.pohonIlmu !== '-' && (
                         <div className="flex items-start gap-2">
@@ -230,20 +243,32 @@ export const DosenProfilePage: React.FC<DosenProfilePageProps> = ({
                       )}
                     </div>
                   ) : (
-                    <div className="flex items-start gap-2">
-                      <Briefcase className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                          Jabatan / Posisi
-                        </p>
-                        <p className="text-xs font-medium text-stone-700 leading-snug mt-0.5">
-                          {dosen.jabatan}
-                        </p>
+                    <div className="space-y-2.5">
+                      <div className="flex items-start gap-2">
+                        <Briefcase className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                            Jabatan / Posisi
+                          </p>
+                          <p className="text-xs font-medium text-stone-700 leading-snug mt-0.5">
+                            {dosen.jabatan}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] bg-stone-100/80 px-2.5 py-1.5 rounded-md border border-stone-200/60">
+                        <span className="text-stone-400 font-bold uppercase tracking-wider text-[9px]">NIP</span>
+                        <span className="font-mono text-stone-700 font-semibold">{dosen.nip}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] bg-stone-100/80 px-2.5 py-1.5 rounded-md border border-stone-200/60">
+                        <span className="text-stone-400 font-bold uppercase tracking-wider text-[9px]">Golongan</span>
+                        <span className="font-semibold text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded text-[10px] border border-amber-200/60">
+                          {dosen.golongan}
+                        </span>
                       </div>
                     </div>
                   )}
 
-                  {/* Email & View Profile CTA */}
+                  {/* Email & View Profile CTA (View Profile only for lecturers) */}
                   <div className="mt-auto pt-3 border-t border-stone-100 space-y-2">
                     {dosen.email && (
                       <a
@@ -256,14 +281,16 @@ export const DosenProfilePage: React.FC<DosenProfilePageProps> = ({
                       </a>
                     )}
 
-                    <a
-                      href={profileHref}
-                      onClick={(e) => handleSpaClick(e, () => onSelectDosen(dosen.slug))}
-                      className="w-full px-3.5 py-2.5 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FFA500] via-orange-500 to-orange-600 hover:brightness-105 text-white font-bold text-xs tracking-wide shadow-sm shadow-orange-600/20 transition-all active:scale-[0.98]"
-                    >
-                      <span>Lihat Profil</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
+                    {isLecturer && (
+                      <a
+                        href={profileHref}
+                        onClick={(e) => handleSpaClick(e, () => onSelectDosen(dosen.slug))}
+                        className="w-full px-3.5 py-2.5 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FFA500] via-orange-500 to-orange-600 hover:brightness-105 text-white font-bold text-xs tracking-wide shadow-sm shadow-orange-600/20 transition-all active:scale-[0.98]"
+                      >
+                        <span>Lihat Profil</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </article>

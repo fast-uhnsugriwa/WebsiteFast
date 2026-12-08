@@ -72,7 +72,7 @@ export const Hero: React.FC<HeroProps> = ({
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="mt-6 text-base sm:text-xl text-stone-600 font-normal leading-relaxed max-w-3xl"
           >
-            Kami hadir sebagai pusat keunggulan dalam pendidikan, penelitian, dan penerapan teknologi yang berlandaskan pada nilai-nilai Tri Dharma Perguruan Tinggi. Fakultas Sains dan Teknologi menaungi tiga program studi unggulan yang dirancang sesuai dengan kebutuhan industri masa kini, yaitu <span className="font-semibold text-blue-700">Informatika</span>, <span className="font-semibold text-rose-700">Desain Komunikasi Visual</span>, dan <span className="font-semibold text-cyan-700">Sains Informasi</span>.
+            Kami berkomitmen mengembangkan pendidikan, penelitian, dan pengabdian kepada masyarakat melalui pengembangan serta penerapan sains dan teknologi. Melalui tiga program studi, yaitu <span className="font-semibold text-blue-700">Informatika</span>, <span className="font-semibold text-rose-700">Desain Komunikasi Visual</span>, dan <span className="font-semibold text-cyan-700">Sains Informasi</span>, kami menyiapkan lulusan yang mampu berkarya dan menjawab kebutuhan masyarakat serta dunia kerja.
           </motion.p>
 
           {/* Action CTAs with Interactive Micro-Animations */}

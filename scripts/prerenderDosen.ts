@@ -159,12 +159,14 @@ export function injectDirectoryHtml(baseHtml: string): string {
   const descriptionText =
     'Direktori resmi dosen tetap dan tenaga kependidikan Fakultas Sains dan Teknologi Universitas Hindu Negeri I Gusti Bagus Sugriwa Denpasar.';
 
+  const lecturersOnly = DOSEN_PROFILES.filter((d) => d.role === 'dosen');
+
   const itemListJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Direktori Dosen & Tenaga Pendidik Fakultas Sains dan Teknologi UHN I Gusti Bagus Sugriwa Denpasar',
     url: canonicalUrl,
-    itemListElement: DOSEN_PROFILES.map((d, idx) => ({
+    itemListElement: lecturersOnly.map((d, idx) => ({
       '@type': 'ListItem',
       position: idx + 1,
       item: {
@@ -177,7 +179,7 @@ export function injectDirectoryHtml(baseHtml: string): string {
     }))
   };
 
-  const listHtml = DOSEN_PROFILES.map(
+  const listHtml = lecturersOnly.map(
     (d) =>
       `<li style="margin-bottom:12px;">` +
       `<a href="/dosen/${escapeHtml(d.slug)}"><strong>${escapeHtml(d.name)}</strong></a> — ${escapeHtml(d.jabatan)}` +
@@ -400,11 +402,12 @@ function runPrerender() {
   const dosenDirectoryPath = path.join(distDir, 'dosen.html');
   fs.writeFileSync(dosenDirectoryPath, injectDirectoryHtml(baseHtml), 'utf-8');
 
-  // 3. Buat halaman detail profil statis dist/dosen/[slug].html untuk setiap dosen
+  // 3. Buat halaman detail profil statis dist/dosen/[slug].html khusus untuk dosen (bukan pegawai)
   const dosenSubDir = path.join(distDir, 'dosen');
   fs.mkdirSync(dosenSubDir, { recursive: true });
+  const lecturers = DOSEN_PROFILES.filter((d) => d.role === 'dosen');
 
-  for (const dosen of DOSEN_PROFILES) {
+  for (const dosen of lecturers) {
     const outFile = path.join(dosenSubDir, `${dosen.slug}.html`);
     fs.writeFileSync(outFile, injectDosenHtml(baseHtml, dosen), 'utf-8');
   }
@@ -423,7 +426,7 @@ function runPrerender() {
   }
 
   console.log(
-    `[prerenderDosen] Berhasil membuat dist/dosen.html, ${DOSEN_PROFILES.length} halaman profil di dist/dosen/[slug].html, dist/riset.html, dan ${RESEARCH_GROUPS.length} halaman di dist/riset/[slug].html`
+    `[prerenderDosen] Berhasil membuat dist/dosen.html, ${lecturers.length} halaman profil dosen di dist/dosen/[slug].html, dist/riset.html, dan ${RESEARCH_GROUPS.length} halaman di dist/riset/[slug].html`
   );
 }
 

@@ -44,7 +44,7 @@ function resolveRouteFromLocation(): RouteState {
   if (pathname.startsWith('/dosen/')) {
     const slug = decodeURIComponent(pathname.slice('/dosen/'.length));
     const found = getDosenBySlug(slug);
-    if (found) {
+    if (found && found.role === 'dosen') {
       return { page: 'dosen-detail', dosen: found };
     }
     return { page: 'dosen' };

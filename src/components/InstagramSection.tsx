@@ -157,13 +157,6 @@ export const InstagramSection: React.FC = () => {
           className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8"
         >
           <div>
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-50 to-orange-50 border border-orange-200/70 text-orange-800 text-xs font-bold uppercase tracking-wider shadow-2xs">
-                <Instagram className="w-3.5 h-3.5 text-orange-600 animate-pulse" />
-                <span>Kabar Terkini & Informasi Resmi {posts.length > 0 ? `(${posts.length} Postingan)` : ''}</span>
-              </div>
-            </div>
-
             <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
               Berita & Artikel @fastsugriwa
             </h2>
